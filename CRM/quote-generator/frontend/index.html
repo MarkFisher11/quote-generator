@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FLS Quote Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="background-orb orb-one"></div>
+  <div class="background-orb orb-two"></div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">FLS</div>
+        <div>
+          <h1>Quote Studio</h1>
+          <p>Web + Desktop</p>
+        </div>
+      </div>
+
+      <nav class="nav" id="navTabs">
+        <button class="nav-btn active" data-view="builder">Quote Builder</button>
+        <button class="nav-btn" data-view="ai">AI Assistant</button>
+        <button class="nav-btn" data-view="crm">CRM</button>
+        <button class="nav-btn" data-view="templates">Templates</button>
+        <button class="nav-btn" data-view="settings">Settings</button>
+      </nav>
+
+      <div class="card" id="sidebarTemplateCard">
+        <h3>Template Picker</h3>
+        <p class="helper">Load a full quote template.</p>
+        <div class="field">
+          <label for="sidebarTemplateSelect">Saved templates</label>
+          <select id="sidebarTemplateSelect"></select>
+        </div>
+        <div class="inline-actions">
+          <button class="small-btn" id="sidebarLoadTemplateBtn">Load</button>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="btn primary" id="saveBtn">Save</button>
+        <button class="btn" id="previewBtn">Preview</button>
+        <button class="btn" id="exportDocBtn">Export Word (.doc)</button>
+        <button class="btn" id="exportDocxBtn">Export Word (.docx)</button>
+        <button class="btn" id="exportPdfBtn">Export PDF</button>
+      </div>
+
+      <div class="sidebar-meta">
+        <p><strong>Storage:</strong> <span id="storageMode">Checking…</span></p>
+        <p><strong>Status:</strong> <span id="statusText">Starting</span></p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Professional Quotation Generator</p>
+          <h2 id="topbarTitle">Quote Builder</h2>
+        </div>
+        <div class="topbar-badges">
+          <span class="badge" id="backendBadge">Backend: unknown</span>
+          <span class="badge" id="desktopBadge">Mode: web</span>
+        </div>
+      </header>
+
+      <section class="view active" id="view-builder"></section>
+      <section class="view" id="view-ai"></section>
+      <section class="view" id="view-crm"></section>
+      <section class="view" id="view-templates"></section>
+      <section class="view" id="view-settings"></section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal-root" id="modalRoot"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

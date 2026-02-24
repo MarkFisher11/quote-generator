@@ -1,0 +1,4663 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StrataCRM — Engineering Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #151923;
+      --panel-2: #1b2030;
+      --panel-3: #10131b;
+      --border: rgba(255, 255, 255, 0.08);
+      --muted: #99a2b3;
+      --text: #e8edf6;
+      --accent: #6be7c8;
+      --accent-2: #ffb86b;
+      --accent-3: #92a7ff;
+      --danger: #ff6b6b;
+      --success: #66f2a5;
+      --shadow: 0 20px 60px rgba(12, 14, 20, 0.55);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "Space Grotesk", "SF Pro Text", system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 15% 10%, rgba(103, 121, 190, 0.18), transparent 60%),
+                  radial-gradient(1000px 700px at 90% 20%, rgba(107, 231, 200, 0.12), transparent 55%),
+                  linear-gradient(180deg, #0e1118, #0b0e14 60%);
+      overflow: auto;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+      height: 100%;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, #121723, #0e121a);
+      border-right: 1px solid var(--border);
+      padding: 26px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: conic-gradient(from 120deg, #6be7c8, #92a7ff, #ffb86b, #6be7c8);
+      display: grid;
+      place-items: center;
+      color: #0b0e14;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      margin: 0;
+      font-weight: 600;
+    }
+    .brand p {
+      margin: 2px 0 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .quick-actions {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      background: linear-gradient(120deg, rgba(107, 231, 200, 0.25), rgba(146, 167, 255, 0.12));
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(15, 20, 30, 0.4); border-color: rgba(255,255,255,0.12); }
+
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      gap: 6px;
+    }
+
+    .mode-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav button {
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.15s ease;
+    }
+
+    .nav button.active,
+    .nav button:hover {
+      color: var(--text);
+      background: rgba(107, 231, 200, 0.08);
+      border-color: rgba(107, 231, 200, 0.2);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--panel-3);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: grid;
+      gap: 6px;
+    }
+
+    .storage-path {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .main {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 16px;
+      padding: 22px 26px 26px 26px;
+      overflow: auto;
+      min-height: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: min(520px, 60vw);
+      background: #0f131b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      color: var(--muted);
+    }
+    .search input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .path-pill {
+      max-width: 340px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr);
+      gap: 18px;
+      height: auto;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    #productionView,
+    #zenView,
+    #settingsView {
+      grid-template-columns: 1fr;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .filter-group select {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      color: var(--text);
+      border-color: rgba(107, 231, 200, 0.5);
+      background: rgba(107, 231, 200, 0.12);
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .metric span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .metric strong {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #111521;
+      max-height: 52vh;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      text-align: left;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr:hover td {
+      background: rgba(107, 231, 200, 0.05);
+      cursor: pointer;
+    }
+
+    td.clickable {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    tr.row-selected td {
+      background: rgba(146, 167, 255, 0.12);
+      border-bottom-color: rgba(146, 167, 255, 0.2);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .detail {
+      display: grid;
+      gap: 12px;
+      height: 100%;
+      overflow: auto;
+      min-height: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .planner-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      height: 100%;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .settings-templates {
+      grid-column: 1 / -1;
+    }
+
+    #zenPlannerGrid {
+      grid-template-columns: minmax(340px, var(--zen-left-width, 46%)) 10px minmax(420px, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .zen-divider {
+      width: 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: col-resize;
+      position: relative;
+    }
+
+    .zen-divider::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 2px;
+      height: 30px;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+    }
+
+    .planner-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    #zenRightPane {
+      grid-template-rows: auto auto minmax(0, 1fr);
+      align-content: stretch;
+      min-height: 0;
+    }
+
+    #zenView > .panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #zenPlannerGrid {
+      min-height: 0;
+      height: 100%;
+    }
+
+    #zenLeftPane {
+      grid-template-rows: auto auto minmax(90px, 170px) auto auto minmax(0, 1fr) auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #priorityList {
+      min-height: 90px;
+      max-height: none;
+      overflow: auto;
+    }
+
+    #zenTodoList {
+      min-height: 0;
+      max-height: none;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .zen-action-stack {
+      position: sticky;
+      bottom: 0;
+      display: grid;
+      gap: 8px;
+      padding-top: 8px;
+      background: linear-gradient(180deg, rgba(27, 32, 48, 0.12), rgba(27, 32, 48, 1) 40%);
+      z-index: 4;
+    }
+
+    .planner-list {
+      display: grid;
+      gap: 8px;
+      max-height: 280px;
+      overflow: auto;
+    }
+
+    .planner-item {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+    }
+
+    .planner-item strong {
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .planner-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .planner-item-meta {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .mini-badge {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .planner-item.done {
+      opacity: 1;
+      border-color: rgba(42, 255, 145, 0.5);
+      background: linear-gradient(120deg, rgba(42, 255, 145, 0.12), rgba(42, 255, 145, 0.04));
+    }
+
+    .planner-item.done strong {
+      text-decoration: line-through;
+      color: #b8ffd9;
+    }
+
+    .daily-insight {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .progress-row {
+      display: grid;
+      gap: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .celebration {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 120;
+      overflow: hidden;
+      display: none;
+    }
+
+    .celebration.active {
+      display: block;
+    }
+
+    .glitter {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      animation: glitter-fall 2.2s linear forwards;
+      opacity: 0.95;
+    }
+
+    .balloon {
+      position: absolute;
+      bottom: -80px;
+      width: 34px;
+      height: 44px;
+      border-radius: 60% 60% 52% 52%;
+      animation: balloon-rise 4.2s ease-in forwards;
+      box-shadow: inset -5px -8px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .balloon::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 42px;
+      width: 1px;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.45);
+      transform: translateX(-50%);
+    }
+
+    @keyframes glitter-fall {
+      0% { transform: translateY(-10px) scale(0.6); opacity: 1; }
+      100% { transform: translateY(110vh) scale(1); opacity: 0; }
+    }
+
+    @keyframes balloon-rise {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.95; }
+      100% { transform: translateY(-120vh) translateX(35px) rotate(10deg); opacity: 0; }
+    }
+
+    .subtask {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .day-grid {
+      --slot-height: 36px;
+      --slot-gap: 4px;
+      display: grid;
+      grid-auto-rows: var(--slot-height);
+      align-content: start;
+      gap: var(--slot-gap);
+      max-height: none;
+      height: 100%;
+      min-height: 0;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      background: rgba(15, 19, 27, 0.6);
+    }
+
+    .day-slot {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 8px;
+      padding: 4px 6px;
+      height: var(--slot-height);
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.04);
+      background: rgba(255,255,255,0.02);
+      cursor: pointer;
+      position: relative;
+      overflow: visible;
+    }
+
+    .day-slot-content {
+      position: relative;
+      overflow: visible;
+    }
+
+    .day-slot:hover {
+      border-color: rgba(107, 231, 200, 0.25);
+      background: rgba(107, 231, 200, 0.05);
+    }
+
+    .slot-time {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .event-chip {
+      padding: 6px 8px;
+      border-radius: 10px;
+      color: #0b0e14;
+      font-size: 11px;
+      display: grid;
+      gap: 3px;
+    }
+
+    .event-chip.spanning {
+      position: relative;
+      z-index: 7;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .event-chip.done-event {
+      outline: 2px solid rgba(42, 255, 145, 0.7);
+      box-shadow: 0 0 0 2px rgba(42, 255, 145, 0.2), 0 10px 22px rgba(0, 0, 0, 0.32);
+    }
+
+    .event-chip strong {
+      color: #0b0e14;
+      font-size: 11px;
+    }
+
+    .event-meta {
+      font-size: 11px;
+      color: rgba(11, 14, 20, 0.7);
+    }
+
+    .event-status {
+      display: inline-flex;
+      width: fit-content;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(11, 14, 20, 0.12);
+      color: rgba(11, 14, 20, 0.85);
+    }
+
+    .danger {
+      background: rgba(255, 107, 107, 0.18);
+      border: 1px solid rgba(255, 107, 107, 0.4);
+      color: #ffd6d6;
+    }
+
+    .detail-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .detail-card h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .detail-row strong {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .notes {
+      display: grid;
+      gap: 8px;
+      max-height: 180px;
+      overflow: auto;
+    }
+
+    .note {
+      padding: 10px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .note strong { color: var(--text); }
+
+    .health {
+      display: grid;
+      gap: 10px;
+    }
+
+    .health-row {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bar {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-3));
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .activity {
+      display: grid;
+      gap: 10px;
+      max-height: 220px;
+      overflow: auto;
+    }
+
+    .activity-item {
+      display: grid;
+      gap: 4px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .activity-item strong {
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .scroll-list {
+      display: grid;
+      gap: 8px;
+      max-height: 180px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .list-item {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+    }
+
+    .list-item strong {
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .file-input {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .file-input input[type="file"] {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .form-row {
+      display: grid;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .relation-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .relation-create {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .form-row label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    input, select, textarea {
+      background: #0f131b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      pointer-events: auto;
+    }
+
+    textarea { resize: vertical; min-height: 64px; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 10, 15, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 20;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: min(620px, 92vw);
+      background: #121624;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 14px;
+      pointer-events: auto;
+      position: relative;
+      z-index: 1;
+      max-height: 86vh;
+      overflow: auto;
+    }
+
+    #emailComposeModal .modal-card {
+      width: min(1100px, 96vw);
+      min-width: min(760px, 96vw);
+      min-height: min(520px, 86vh);
+      max-height: 92vh;
+      resize: both;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      overflow: auto;
+    }
+
+    #emailComposeModal .modal-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+    }
+
+    #emailComposeBodyInput {
+      min-height: 240px;
+      height: 100%;
+      resize: vertical;
+    }
+
+    #emailComposeModal.focus-compose {
+      padding: 8px;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    #emailComposeModal.focus-compose .modal-card {
+      width: 100%;
+      min-width: 100%;
+      height: 100%;
+      min-height: 100%;
+      max-height: 100%;
+      border-radius: 12px;
+      resize: none;
+    }
+
+    #emailComposeModal.focus-compose #emailComposeBodyInput {
+      min-height: 52vh;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .modal-entity {
+      display: grid;
+      gap: 6px;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(146, 167, 255, 0.15);
+      color: #b9c6ff;
+      border: 1px solid rgba(146, 167, 255, 0.28);
+    }
+
+    @media (max-width: 1100px) {
+      .content { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .metrics { grid-template-columns: 1fr; }
+      .modal-grid { grid-template-columns: 1fr; }
+      #emailComposeModal .modal-card {
+        min-width: 96vw;
+        min-height: 72vh;
+        resize: none;
+      }
+      #emailComposeModal .modal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    body.focus-mode .sidebar {
+      display: none;
+    }
+
+    body.focus-mode .topbar {
+      display: none;
+    }
+
+    body.focus-mode .app {
+      grid-template-columns: 1fr;
+    }
+
+    body.focus-mode .main {
+      padding: 10px 14px;
+    }
+
+    body.focus-mode #crmView {
+      grid-template-columns: 1fr;
+    }
+
+    body.focus-mode #detailPanel {
+      display: none;
+    }
+
+    body.focus-mode #zenView {
+      height: calc(100vh - 20px);
+    }
+
+    body.focus-mode #zenView > .panel {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+    }
+
+    body.focus-mode #zenPlannerGrid {
+      min-height: calc(100vh - 120px);
+    }
+
+    .focus-toolbar {
+      position: fixed;
+      right: 14px;
+      top: 14px;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(12, 16, 24, 0.9);
+      backdrop-filter: blur(6px);
+      box-shadow: var(--shadow);
+    }
+
+    body.focus-mode .focus-toolbar {
+      display: inline-flex;
+    }
+
+    .focus-toolbar label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .focus-toolbar input[type="range"] {
+      width: 130px;
+    }
+
+    .focus-toolbar .scale-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">S</div>
+        <div>
+          <h1>StrataCRM</h1>
+          <p>Engineering Client Ops</p>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <div class="mode-toggle">
+          <span>Planner Tabs</span>
+          <button class="btn secondary" id="toggleTabsBtn">Hide</button>
+        </div>
+        <div class="mode-tabs" id="modeTabs">
+          <button class="btn" data-mode="crm">CRM</button>
+          <button class="btn secondary" data-mode="production">Production Planner</button>
+          <button class="btn secondary" data-mode="zen">Zen Planner</button>
+          <button class="btn secondary" data-mode="settings">Settings</button>
+        </div>
+        <button class="btn secondary" id="exportBackupBtn">Export Backup</button>
+        <button class="btn secondary" id="importBackupBtn">Import Backup</button>
+      </div>
+
+      <div class="quick-actions" id="crmActions">
+        <button class="btn" id="newLeadBtn">New Lead</button>
+        <button class="btn" id="newContactBtn">New Contact</button>
+        <button class="btn" id="newOpportunityBtn">New Opportunity</button>
+        <button class="btn secondary" id="newRecordBtn">New Record</button>
+        <button class="btn secondary" id="emailSyncBtn">Connect Email</button>
+      </div>
+
+      <div class="nav" id="entityNav"></div>
+
+      <div class="sidebar-footer">
+        <div>Quarter Pipeline</div>
+        <div><strong id="pipelineValue">$0</strong></div>
+        <div class="subtle">Across active proposals</div>
+        <div class="subtle">Data File</div>
+        <div class="storage-path" id="storagePathLabel">Loading...</div>
+        <button class="btn secondary" id="openDataFolderBtn">Open Data Folder</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="search">
+          <span>Search</span>
+          <input id="searchInput" type="search" placeholder="Search projects, clients, notes" />
+        </div>
+        <div class="topbar-actions">
+          <span class="pill" id="syncStatus">Email: Not connected</span>
+          <button class="btn secondary" id="topEmailSyncBtn">Connect Email</button>
+          <span class="pill path-pill" id="topStoragePath">Data: loading...</span>
+          <button class="btn secondary" id="focusModeBtn">Focus</button>
+          <button class="btn" id="quickAddBtn">Quick Add</button>
+        </div>
+      </div>
+
+      <div class="content" id="crmView">
+        <section class="panel" id="mainPanel">
+          <div class="panel-header">
+            <div>
+              <h2 id="panelTitle">Dashboard</h2>
+              <div class="subtle" id="panelSubtitle">Executive overview of the pipeline</div>
+            </div>
+            <span class="badge" id="panelBadge">Q1 2026</span>
+          </div>
+
+          <div class="metrics" id="metrics"></div>
+          <div class="filter-bar" id="filterBar"></div>
+
+          <div class="table-wrap">
+            <table id="dataTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel detail" id="detailPanel">
+          <div class="detail-card" id="detailSummary">
+            <div class="panel-header" style="margin-bottom: 6px;">
+              <h3>Focus Record</h3>
+              <button class="btn secondary" id="editRecordBtn">Edit</button>
+            </div>
+            <div class="subtle">Select a row to view details.</div>
+          </div>
+
+          <div class="detail-card" id="detailNotes">
+            <h3>Record Notes</h3>
+            <div class="notes" id="notesList"></div>
+            <div class="form-row">
+              <label>Add Note</label>
+              <textarea id="newNoteText" placeholder="Add a note, next step, or meeting recap"></textarea>
+              <button class="btn secondary" id="addNoteBtn">Add Note</button>
+            </div>
+          </div>
+
+          <div class="detail-card" id="contactRollup">
+            <h3>Contact Rollup</h3>
+            <div class="subtle">Opportunities, visits, and orders tied to this contact.</div>
+            <div class="form-row">
+              <label>Opportunities</label>
+              <div class="scroll-list" id="contactOppList"></div>
+            </div>
+            <div class="form-row">
+              <label>Visits</label>
+              <div class="scroll-list" id="contactVisitList"></div>
+            </div>
+            <div class="form-row">
+              <label>Orders</label>
+              <div class="scroll-list" id="contactOrderList"></div>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <h3>Next Actions</h3>
+            <div class="detail-row"><span>Follow-up</span><strong id="nextAction">-</strong></div>
+            <div class="detail-row"><span>Owner</span><strong id="ownerName">-</strong></div>
+            <div class="detail-row"><span>Priority</span><strong id="priorityLevel">-</strong></div>
+            <button class="btn" id="composeBtn">Compose Email</button>
+          </div>
+
+          <div class="detail-card">
+            <h3>Account Health</h3>
+            <div class="health">
+              <div class="health-row"><span>Engagement</span><div class="bar"><div class="fill" id="healthEngagement"></div></div></div>
+              <div class="health-row"><span>Delivery</span><div class="bar"><div class="fill" id="healthDelivery"></div></div></div>
+              <div class="health-row"><span>Financials</span><div class="bar"><div class="fill" id="healthFinancials"></div></div></div>
+            </div>
+          </div>
+
+          <div class="detail-card" id="opportunityWorkbench">
+            <h3>Opportunity Workbench</h3>
+            <div class="subtle">Tasks, files, and detailed delivery notes.</div>
+            <div class="form-row">
+              <label>To-Do List</label>
+              <div class="scroll-list" id="oppTodoList"></div>
+              <div class="inline">
+                <input id="oppTodoInput" type="text" placeholder="Add a task" />
+                <button class="btn secondary" id="addOppTodoBtn">Add</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Files</label>
+              <div class="scroll-list" id="oppFileList"></div>
+              <div class="file-input">
+                <input id="oppFileInput" type="file" />
+                <button class="btn secondary" id="addOppFileBtn">Attach</button>
+              </div>
+              <div class="subtle">Files are referenced locally in this demo.</div>
+            </div>
+            <div class="form-row">
+              <label>Opportunity Details</label>
+              <textarea id="oppDetailNotes" placeholder="Scope, timeline, milestones, constraints"></textarea>
+              <button class="btn secondary" id="saveOppDetailBtn">Save Details</button>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <h3>Activity Feed</h3>
+            <div class="activity" id="activityList"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="content" id="productionView" style="display:none;">
+        <section class="panel" style="width:100%;">
+          <div class="panel-header">
+            <div>
+              <h2>Production Planner</h2>
+              <div class="subtle">Plan engineering production, capacity, and delivery timelines.</div>
+            </div>
+            <span class="badge">Operations</span>
+          </div>
+          <div class="planner-grid">
+            <div class="planner-card">
+              <h3>Production Roadmap</h3>
+              <div class="planner-list" id="productionRoadmap"></div>
+              <div class="inline">
+                <input id="productionInput" type="text" placeholder="Add production milestone" />
+                <button class="btn secondary" id="addProductionBtn">Add</button>
+              </div>
+            </div>
+            <div class="planner-card">
+              <h3>Capacity & Constraints</h3>
+              <textarea id="productionNotes" placeholder="Resources, constraints, dependencies"></textarea>
+              <button class="btn secondary" id="saveProductionNotesBtn">Save Notes</button>
+              <h3>Active Builds</h3>
+              <div class="planner-list" id="productionBuilds"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="content" id="zenView" style="display:none;">
+        <section class="panel" style="width:100%;">
+          <div class="panel-header">
+            <div>
+              <h2>Zen Planner</h2>
+              <div class="subtle">Daily focus, structured tasks, and a clear schedule.</div>
+            </div>
+            <span class="badge">Today</span>
+          </div>
+          <div class="planner-grid" id="zenPlannerGrid">
+            <div class="planner-card" id="zenLeftPane">
+              <div class="daily-insight">
+                <div id="dailyQuote" class="subtle">Quote loading...</div>
+                <div class="progress-row">
+                  <div class="inline">
+                    <strong>Day Progress</strong>
+                    <span class="pill" id="dayProgressValue">0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="dayProgressFill"></div>
+                  </div>
+                </div>
+              </div>
+              <h3>Daily Priorities (Max 3)</h3>
+              <div class="planner-list" id="priorityList"></div>
+              <div class="inline">
+                <input id="priorityInput" type="text" placeholder="Add a priority (max 3)" />
+                <button class="btn secondary" id="addPriorityBtn">Add</button>
+              </div>
+              <h3>To-Do List (Subtasks)</h3>
+              <div class="inline">
+                <label class="subtle" for="hideDoneTodosToggle">Hide Done</label>
+                <input id="hideDoneTodosToggle" type="checkbox" />
+              </div>
+              <div class="planner-list" id="zenTodoList"></div>
+              <div class="zen-action-stack">
+                <div class="inline">
+                  <input id="zenTodoInput" type="text" placeholder="Add a task" />
+                  <button class="btn secondary" id="addZenTodoBtn">Add</button>
+                </div>
+                <div class="inline">
+                  <input id="zenSubtaskInput" type="text" placeholder="Add subtask to selected task" />
+                  <button class="btn secondary" id="addZenSubtaskBtn">Add Subtask</button>
+                </div>
+              </div>
+            </div>
+            <div class="zen-divider" id="zenDivider" title="Drag to resize"></div>
+            <div class="planner-card" id="zenRightPane">
+              <h3>Day Planner</h3>
+              <div class="inline">
+                <input id="dayDateInput" type="date" />
+                <button class="btn secondary" id="todayBtn">Today</button>
+              </div>
+              <div class="day-grid" id="dayPlannerGrid"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="content" id="settingsView" style="display:none;">
+        <section class="panel" style="width:100%;">
+          <div class="panel-header">
+            <div>
+              <h2>Settings</h2>
+              <div class="subtle">Owner identity, storage preferences, and email templates.</div>
+            </div>
+            <span class="badge">Configuration</span>
+          </div>
+          <div class="settings-grid">
+            <div class="planner-card">
+              <h3>Owner Profile</h3>
+              <div class="form-row">
+                <label>Business Name</label>
+                <input id="settingsBusinessNameInput" type="text" placeholder="Business name" />
+              </div>
+              <div class="form-row">
+                <label>Owner Name</label>
+                <input id="settingsOwnerNameInput" type="text" placeholder="Owner full name" />
+              </div>
+              <div class="form-row">
+                <label>Owner Title</label>
+                <input id="settingsOwnerTitleInput" type="text" placeholder="Director, Principal Engineer, etc." />
+              </div>
+              <div class="form-row">
+                <label>Owner Email</label>
+                <input id="settingsOwnerEmailInput" type="email" placeholder="owner@company.com" />
+              </div>
+              <div class="form-row">
+                <label>Owner Phone</label>
+                <input id="settingsOwnerPhoneInput" type="text" placeholder="+1 ..." />
+              </div>
+              <div class="form-row">
+                <label>Default Sender Name</label>
+                <input id="settingsSenderNameInput" type="text" placeholder="Used in email signature templates" />
+              </div>
+              <div class="form-row">
+                <label>Default Sender Email</label>
+                <input id="settingsSenderEmailInput" type="email" placeholder="signature email in templates" />
+              </div>
+              <div class="inline">
+                <input id="settingsAutoCcOwnerInput" type="checkbox" />
+                <label for="settingsAutoCcOwnerInput" class="subtle">Auto-CC owner email on outgoing messages</label>
+              </div>
+              <div class="footer-actions">
+                <button class="btn" id="saveSettingsBtn">Save Settings</button>
+              </div>
+            </div>
+
+            <div class="planner-card">
+              <h3>Storage & Email Provider</h3>
+              <div class="form-row">
+                <label>Live Data File</label>
+                <input id="settingsLiveDataPathInput" type="text" readonly />
+              </div>
+              <div class="form-row">
+                <label>Default Backup Folder</label>
+                <input id="settingsBackupDirectoryInput" type="text" readonly placeholder="Documents folder (default)" />
+                <div class="inline">
+                  <button class="btn secondary" id="chooseBackupFolderBtn">Choose Folder</button>
+                  <button class="btn secondary" id="openBackupFolderBtn">Open Folder</button>
+                  <button class="btn secondary" id="clearBackupFolderBtn">Reset</button>
+                </div>
+              </div>
+              <div class="form-row">
+                <label>Email Provider</label>
+                <div class="inline">
+                  <span class="pill" id="settingsProviderStatus">Not connected</span>
+                  <button class="btn secondary" id="settingsConnectEmailBtn">Connect Email</button>
+                </div>
+                <div class="subtle">Outlook opens web compose. macOS Mail uses your default mail client.</div>
+              </div>
+            </div>
+
+            <div class="planner-card settings-templates">
+              <h3>Email Templates</h3>
+              <div class="inline">
+                <select id="settingsTemplateSelect"></select>
+                <button class="btn secondary" id="newTemplateBtn">New Template</button>
+                <button class="btn secondary" id="deleteTemplateBtn">Delete Template</button>
+              </div>
+              <div class="form-row">
+                <label>Default Template</label>
+                <select id="settingsDefaultTemplateSelect"></select>
+              </div>
+              <div class="form-row">
+                <label>Template Name</label>
+                <input id="settingsTemplateNameInput" type="text" placeholder="Template name" />
+              </div>
+              <div class="form-row">
+                <label>Subject Template</label>
+                <input id="settingsTemplateSubjectInput" type="text" placeholder="Subject with placeholders" />
+              </div>
+              <div class="form-row">
+                <label>Body Template</label>
+                <textarea id="settingsTemplateBodyInput" placeholder="Use placeholders like {{targetName}}, {{recordName}}, {{ownerName}}"></textarea>
+              </div>
+              <div class="subtle">Available placeholders: {{targetName}}, {{targetEmail}}, {{recordName}}, {{company}}, {{stage}}, {{value}}, {{timeline}}, {{date}}, {{ownerName}}, {{ownerEmail}}, {{businessName}}, {{senderName}}, {{senderEmail}}.</div>
+              <div class="footer-actions">
+                <button class="btn secondary" id="resetTemplateBtn">Reset Defaults</button>
+                <button class="btn" id="saveTemplateBtn">Save Template</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="focus-toolbar" id="focusToolbar">
+    <button class="btn secondary" id="exitFocusBtn">Exit Focus</button>
+    <button class="btn secondary" id="focusEmailSyncBtn">Connect Email</button>
+    <div class="scale-controls" id="zenScaleControls" style="display:none;">
+      <label for="zenScaleRange">Scale</label>
+      <button class="btn secondary" id="zenScaleDownBtn">-</button>
+      <input id="zenScaleRange" type="range" min="80" max="140" step="5" value="100" />
+      <button class="btn secondary" id="zenScaleUpBtn">+</button>
+      <span class="pill" id="zenScaleValue">100%</span>
+    </div>
+  </div>
+
+  <div class="celebration" id="celebrationLayer"></div>
+
+  <div class="modal" id="recordModal" tabindex="-1" aria-modal="true" role="dialog">
+    <div class="modal-card">
+      <div class="panel-header">
+        <div>
+          <h2 id="modalTitle">New Record</h2>
+          <div class="subtle" id="modalSubtitle">Create a new CRM entry</div>
+        </div>
+        <button class="btn secondary" id="closeModal">Close</button>
+      </div>
+      <div class="modal-entity" id="modalEntityRow">
+        <label for="modalEntitySelect" class="subtle">Record Type</label>
+        <select id="modalEntitySelect"></select>
+      </div>
+      <div class="modal-grid" id="modalFields"></div>
+      <div class="footer-actions">
+        <button class="btn secondary" id="cancelModal">Cancel</button>
+        <button class="btn" id="saveModal">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="emailProviderModal" tabindex="-1" aria-modal="true" role="dialog">
+    <div class="modal-card">
+      <div class="panel-header">
+        <div>
+          <h2>Email Provider</h2>
+          <div class="subtle">Choose how you want to compose outbound email.</div>
+        </div>
+        <button class="btn secondary" id="closeEmailProviderModalBtn">Close</button>
+      </div>
+      <div class="modal-grid">
+        <button class="btn" id="connectOutlookBtn">Connect Outlook</button>
+        <button class="btn secondary" id="connectMailBtn">Use macOS Mail</button>
+      </div>
+      <div class="footer-actions">
+        <button class="btn secondary" id="cancelEmailProviderModalBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="emailComposeModal" tabindex="-1" aria-modal="true" role="dialog">
+    <div class="modal-card">
+      <div class="panel-header">
+        <div>
+          <h2>Compose Email</h2>
+          <div class="subtle">Select a template, edit as needed, then send.</div>
+        </div>
+        <div class="inline">
+          <button class="btn secondary" id="toggleEmailComposeFocusBtn">Focus</button>
+          <button class="btn secondary" id="closeEmailComposeModalBtn">Close</button>
+        </div>
+      </div>
+      <div class="modal-grid">
+        <div class="form-row">
+          <label>To</label>
+          <input id="emailComposeToInput" type="email" placeholder="recipient@company.com" />
+        </div>
+        <div class="form-row">
+          <label>Cc</label>
+          <input id="emailComposeCcInput" type="email" placeholder="optional cc@company.com" />
+        </div>
+        <div class="form-row">
+          <label>Template</label>
+          <select id="emailComposeTemplateSelect"></select>
+        </div>
+        <div class="form-row">
+          <label>Sender</label>
+          <input id="emailComposeFromInput" type="text" readonly />
+        </div>
+        <div class="form-row" style="grid-column: 1 / -1;">
+          <label>Subject</label>
+          <input id="emailComposeSubjectInput" type="text" placeholder="Subject" />
+        </div>
+        <div class="form-row" style="grid-column: 1 / -1;">
+          <label>Body</label>
+          <textarea id="emailComposeBodyInput" placeholder="Email body"></textarea>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <button class="btn secondary" id="cancelEmailComposeBtn">Cancel</button>
+        <button class="btn" id="sendEmailComposeBtn">Send Email</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="zenEventModal" tabindex="-1" aria-modal="true" role="dialog">
+    <div class="modal-card">
+      <div class="panel-header">
+        <div>
+          <h2 id="zenEventTitle">New Event</h2>
+          <div class="subtle">Plan your day with status, duration, and notes.</div>
+        </div>
+        <button class="btn secondary" id="closeZenEventModalBtn">Close</button>
+      </div>
+      <div class="modal-grid">
+        <div class="form-row">
+          <label>Event Name</label>
+          <input id="zenEventNameInput" type="text" placeholder="Event title" />
+        </div>
+        <div class="form-row">
+          <label>Status</label>
+          <select id="zenEventStatusInput">
+            <option value="Planned">Planned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Done">Done</option>
+            <option value="Blocked">Blocked</option>
+            <option value="Deferred">Deferred</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Date</label>
+          <input id="zenEventDateInput" type="date" />
+        </div>
+        <div class="form-row">
+          <label>Start Time</label>
+          <input id="zenEventTimeInput" type="time" step="1800" />
+        </div>
+        <div class="form-row">
+          <label>Duration</label>
+          <select id="zenEventDurationInput">
+            <option value="30">30 min</option>
+            <option value="60">60 min</option>
+            <option value="90">90 min</option>
+            <option value="120">2 hrs</option>
+            <option value="150">2.5 hrs</option>
+            <option value="180">3 hrs</option>
+            <option value="240">4 hrs</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Color</label>
+          <input id="zenEventColorInput" type="color" value="#6be7c8" />
+        </div>
+        <div class="form-row" style="grid-column: 1 / -1;">
+          <label>Notes</label>
+          <textarea id="zenEventNotesInput" placeholder="Context, prep, outcome notes"></textarea>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <button class="btn secondary" id="deleteZenEventBtn">Delete</button>
+        <button class="btn secondary" id="cancelZenEventBtn">Cancel</button>
+        <button class="btn" id="saveZenEventBtn">Save Event</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="zenTaskModal" tabindex="-1" aria-modal="true" role="dialog">
+    <div class="modal-card">
+      <div class="panel-header">
+        <div>
+          <h2 id="zenTaskTitle">Edit Item</h2>
+          <div class="subtle">Update name, status, notes, color, and subtasks.</div>
+        </div>
+        <button class="btn secondary" id="closeZenTaskModalBtn">Close</button>
+      </div>
+      <div class="modal-grid">
+        <div class="form-row">
+          <label>Name</label>
+          <input id="zenTaskNameInput" type="text" placeholder="Task or priority name" />
+        </div>
+        <div class="form-row">
+          <label>Status</label>
+          <select id="zenTaskStatusInput">
+            <option value="Planned">Planned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Done">Done</option>
+            <option value="Blocked">Blocked</option>
+            <option value="Deferred">Deferred</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Color</label>
+          <input id="zenTaskColorInput" type="color" value="#6be7c8" />
+        </div>
+        <div class="form-row">
+          <label>Type</label>
+          <input id="zenTaskTypeInput" type="text" disabled />
+        </div>
+        <div class="form-row" style="grid-column: 1 / -1;">
+          <label>Notes</label>
+          <textarea id="zenTaskNotesInput" placeholder="Context, constraints, follow-up"></textarea>
+        </div>
+        <div class="form-row" style="grid-column: 1 / -1;">
+          <label>Subtasks</label>
+          <div class="planner-list" id="zenTaskSubtasksList"></div>
+          <div class="inline">
+            <input id="zenTaskSubtaskInput" type="text" placeholder="Add subtask" />
+            <button class="btn secondary" id="addZenTaskSubtaskBtn">Add</button>
+          </div>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <button class="btn secondary" id="deleteZenTaskBtn">Delete</button>
+        <button class="btn secondary" id="cancelZenTaskModalBtn">Cancel</button>
+        <button class="btn" id="saveZenTaskBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ENTITIES = {
+      dashboard: { label: 'Dashboard', metrics: true },
+      leads: {
+        label: 'Leads',
+        fields: [
+          { key: 'name', label: 'Lead Name' },
+          { key: 'company', label: 'Company' },
+          { key: 'client', label: 'Linked Client', type: 'relation', relation: 'clients' },
+          { key: 'contact', label: 'Contact', type: 'relation', relation: 'contacts' },
+          { key: 'email', label: 'Email', type: 'email' },
+          { key: 'source', label: 'Source' },
+          { key: 'status', label: 'Status', type: 'select', options: ['New', 'Contacted', 'Qualified', 'Won', 'Lost'] },
+          { key: 'leadState', label: 'Lead State', type: 'select', options: ['Live', 'Dead'] },
+          { key: 'value', label: 'Est. Value', type: 'number' },
+          { key: 'owner', label: 'Owner' }
+        ]
+      },
+      clients: {
+        label: 'Clients',
+        fields: [
+          { key: 'name', label: 'Client Name' },
+          { key: 'industry', label: 'Industry' },
+          { key: 'region', label: 'Region' },
+          { key: 'email', label: 'Primary Email', type: 'email' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Active', 'At Risk', 'On Hold'] },
+          { key: 'accountLead', label: 'Account Lead' },
+          { key: 'renewal', label: 'Renewal Date', type: 'date' }
+        ]
+      },
+      contacts: {
+        label: 'Contacts',
+        fields: [
+          { key: 'name', label: 'Name' },
+          { key: 'client', label: 'Linked Client', type: 'relation', relation: 'clients' },
+          { key: 'company', label: 'Company' },
+          { key: 'role', label: 'Role' },
+          { key: 'email', label: 'Email', type: 'email' },
+          { key: 'phone', label: 'Phone' },
+          { key: 'interests', label: 'Interests' },
+          { key: 'quoteValue', label: 'Quote Value', type: 'number' },
+          { key: 'quoteStage', label: 'Quote Stage', type: 'select', options: ['None', 'Quoted', 'Negotiation', 'Approved', 'Lost'] }
+        ]
+      },
+      opportunities: {
+        label: 'Opportunities',
+        fields: [
+          { key: 'name', label: 'Opportunity Name' },
+          { key: 'company', label: 'Company' },
+          { key: 'contact', label: 'Contact', type: 'relation', relation: 'contacts' },
+          { key: 'lead', label: 'Lead', type: 'relation', relation: 'leads' },
+          { key: 'stage', label: 'Stage', type: 'select', options: ['Discovery', 'Proposal', 'Negotiation', 'Commit', 'Won', 'Lost'] },
+          { key: 'value', label: 'Value', type: 'number' },
+          { key: 'owner', label: 'Owner' },
+          { key: 'startDate', label: 'Start Date', type: 'date' },
+          { key: 'closeDate', label: 'Close Date', type: 'date' },
+          { key: 'timeline', label: 'Timeline' },
+          { key: 'description', label: 'Description' }
+        ]
+      },
+      projects: {
+        label: 'Projects',
+        fields: [
+          { key: 'name', label: 'Project Name' },
+          { key: 'client', label: 'Client' },
+          { key: 'phase', label: 'Phase', type: 'select', options: ['Planning', 'Design', 'Execution', 'QA', 'Closed'] },
+          { key: 'budget', label: 'Budget', type: 'number' },
+          { key: 'manager', label: 'Project Manager' },
+          { key: 'deadline', label: 'Deadline', type: 'date' }
+        ]
+      },
+      proposals: {
+        label: 'Proposals',
+        fields: [
+          { key: 'name', label: 'Proposal Name' },
+          { key: 'client', label: 'Client' },
+          { key: 'stage', label: 'Stage', type: 'select', options: ['Draft', 'Submitted', 'Negotiation', 'Won', 'Lost'] },
+          { key: 'value', label: 'Value', type: 'number' },
+          { key: 'owner', label: 'Owner' },
+          { key: 'due', label: 'Due Date', type: 'date' }
+        ]
+      },
+      invoices: {
+        label: 'Invoices',
+        fields: [
+          { key: 'number', label: 'Invoice #' },
+          { key: 'client', label: 'Client' },
+          { key: 'amount', label: 'Amount', type: 'number' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Draft', 'Sent', 'Paid', 'Overdue'] },
+          { key: 'issued', label: 'Issued Date', type: 'date' },
+          { key: 'due', label: 'Due Date', type: 'date' }
+        ]
+      },
+      tasks: {
+        label: 'Tasks',
+        fields: [
+          { key: 'title', label: 'Task' },
+          { key: 'owner', label: 'Owner' },
+          { key: 'priority', label: 'Priority', type: 'select', options: ['Low', 'Medium', 'High'] },
+          { key: 'status', label: 'Status', type: 'select', options: ['Open', 'In Progress', 'Blocked', 'Done'] },
+          { key: 'due', label: 'Due Date', type: 'date' },
+          { key: 'related', label: 'Related Project' }
+        ]
+      },
+      notes: {
+        label: 'Notes',
+        fields: [
+          { key: 'title', label: 'Title' },
+          { key: 'related', label: 'Related To' },
+          { key: 'author', label: 'Author' },
+          { key: 'category', label: 'Category', type: 'select', options: ['Meeting', 'Site Visit', 'Design', 'Scope'] },
+          { key: 'summary', label: 'Summary' }
+        ]
+      },
+      email: {
+        label: 'Email',
+        fields: [
+          { key: 'subject', label: 'Subject' },
+          { key: 'contact', label: 'Contact' },
+          { key: 'status', label: 'Status', type: 'select', options: ['Draft', 'Sent', 'Replied', 'Follow-up'] },
+          { key: 'date', label: 'Date', type: 'date' },
+          { key: 'owner', label: 'Owner' }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'strata-crm-v1';
+
+    const DEFAULT_EMAIL_TEMPLATES = [
+      {
+        id: 'tmpl-project-followup',
+        name: 'Project Follow-Up',
+        subject: '{{businessName}} follow-up: {{recordName}}',
+        body: 'Hi {{targetName}},\n\nQuick follow-up on {{recordName}} for {{company}}.\nCurrent stage: {{stage}}.\n\nPlease let me know if you would like to review scope, timeline, or next actions this week.\n\nRegards,\n{{senderName}}\n{{senderEmail}}'
+      },
+      {
+        id: 'tmpl-quote-checkin',
+        name: 'Quote Check-In',
+        subject: '{{businessName}} quote check-in for {{company}}',
+        body: 'Hi {{targetName}},\n\nI wanted to check in on the current quote/opportunity details:\n- Item: {{recordName}}\n- Value: {{value}}\n- Timeline: {{timeline}}\n\nHappy to adjust details to fit your priorities.\n\nThanks,\n{{senderName}}\n{{senderEmail}}'
+      },
+      {
+        id: 'tmpl-meeting-request',
+        name: 'Meeting Request',
+        subject: 'Meeting request: {{recordName}}',
+        body: 'Hi {{targetName}},\n\nCan we schedule a quick working session to align on {{recordName}} for {{company}}?\n\nSuggested date: {{date}}\n\nBest,\n{{senderName}}\n{{senderEmail}}'
+      }
+    ];
+
+    function cloneDefaultEmailTemplates() {
+      return DEFAULT_EMAIL_TEMPLATES.map((tpl) => ({ ...tpl }));
+    }
+
+    function getDefaultSettings() {
+      return {
+        businessName: 'Strata Engineering',
+        ownerName: '',
+        ownerTitle: '',
+        ownerEmail: '',
+        ownerPhone: '',
+        senderName: '',
+        senderEmail: '',
+        autoCcOwner: false,
+        backupDirectory: '',
+        defaultTemplateId: DEFAULT_EMAIL_TEMPLATES[0].id,
+        emailTemplates: cloneDefaultEmailTemplates()
+      };
+    }
+
+    const state = {
+      mode: 'crm',
+      entity: 'dashboard',
+      data: loadData(),
+      selected: null,
+      emailConnected: false,
+      emailProvider: 'mail',
+      emailComposeContext: null,
+      activeComposeTemplateId: null,
+      activeSettingsTemplateId: null,
+      modalEntity: null,
+      zenEventEditor: {
+        originalDate: null,
+        eventId: null
+      },
+      zenTaskEditor: {
+        type: null,
+        id: null
+      },
+      filters: {
+        leadState: 'All',
+        company: 'All',
+        contact: 'All',
+        stage: 'All',
+        showArchived: false
+      }
+    };
+
+    ensureNotesStore();
+    state.mode = state.data.ui.mode || 'crm';
+    state.emailConnected = !!state.data.ui.email.connected;
+    state.emailProvider = state.data.ui.email.provider || 'mail';
+    state.activeSettingsTemplateId = state.data.settings?.defaultTemplateId || null;
+
+    const navEl = document.getElementById('entityNav');
+    const panelTitle = document.getElementById('panelTitle');
+    const panelSubtitle = document.getElementById('panelSubtitle');
+    const panelBadge = document.getElementById('panelBadge');
+    const metricsEl = document.getElementById('metrics');
+    const filterBar = document.getElementById('filterBar');
+    const tableEl = document.getElementById('dataTable');
+    const tableHead = tableEl.querySelector('thead');
+    const tableBody = tableEl.querySelector('tbody');
+    const detailSummary = document.getElementById('detailSummary');
+    const detailNotes = document.getElementById('detailNotes');
+    const notesList = document.getElementById('notesList');
+    const newNoteText = document.getElementById('newNoteText');
+    const addNoteBtn = document.getElementById('addNoteBtn');
+    const contactRollup = document.getElementById('contactRollup');
+    const contactOppList = document.getElementById('contactOppList');
+    const contactVisitList = document.getElementById('contactVisitList');
+    const contactOrderList = document.getElementById('contactOrderList');
+    const newRecordBtn = document.getElementById('newRecordBtn');
+    const newLeadBtn = document.getElementById('newLeadBtn');
+    const newContactBtn = document.getElementById('newContactBtn');
+    const newOpportunityBtn = document.getElementById('newOpportunityBtn');
+    const quickAddBtn = document.getElementById('quickAddBtn');
+    const emailSyncBtn = document.getElementById('emailSyncBtn');
+    const topEmailSyncBtn = document.getElementById('topEmailSyncBtn');
+    const focusEmailSyncBtn = document.getElementById('focusEmailSyncBtn');
+    const syncStatus = document.getElementById('syncStatus');
+    const recordModal = document.getElementById('recordModal');
+    const emailProviderModal = document.getElementById('emailProviderModal');
+    const closeEmailProviderModalBtn = document.getElementById('closeEmailProviderModalBtn');
+    const cancelEmailProviderModalBtn = document.getElementById('cancelEmailProviderModalBtn');
+    const connectOutlookBtn = document.getElementById('connectOutlookBtn');
+    const connectMailBtn = document.getElementById('connectMailBtn');
+    const emailComposeModal = document.getElementById('emailComposeModal');
+    const toggleEmailComposeFocusBtn = document.getElementById('toggleEmailComposeFocusBtn');
+    const closeEmailComposeModalBtn = document.getElementById('closeEmailComposeModalBtn');
+    const cancelEmailComposeBtn = document.getElementById('cancelEmailComposeBtn');
+    const sendEmailComposeBtn = document.getElementById('sendEmailComposeBtn');
+    const emailComposeToInput = document.getElementById('emailComposeToInput');
+    const emailComposeCcInput = document.getElementById('emailComposeCcInput');
+    const emailComposeTemplateSelect = document.getElementById('emailComposeTemplateSelect');
+    const emailComposeFromInput = document.getElementById('emailComposeFromInput');
+    const emailComposeSubjectInput = document.getElementById('emailComposeSubjectInput');
+    const emailComposeBodyInput = document.getElementById('emailComposeBodyInput');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSubtitle = document.getElementById('modalSubtitle');
+    const modalFields = document.getElementById('modalFields');
+    const modalEntityRow = document.getElementById('modalEntityRow');
+    const modalEntitySelect = document.getElementById('modalEntitySelect');
+    const closeModal = document.getElementById('closeModal');
+    const cancelModal = document.getElementById('cancelModal');
+    const saveModal = document.getElementById('saveModal');
+    const pipelineValue = document.getElementById('pipelineValue');
+    const composeBtn = document.getElementById('composeBtn');
+    const nextAction = document.getElementById('nextAction');
+    const ownerName = document.getElementById('ownerName');
+    const priorityLevel = document.getElementById('priorityLevel');
+    const searchInput = document.getElementById('searchInput');
+    const modeTabs = document.getElementById('modeTabs');
+    const toggleTabsBtn = document.getElementById('toggleTabsBtn');
+    const exportBackupBtn = document.getElementById('exportBackupBtn');
+    const importBackupBtn = document.getElementById('importBackupBtn');
+    const openDataFolderBtn = document.getElementById('openDataFolderBtn');
+    const storagePathLabel = document.getElementById('storagePathLabel');
+    const topStoragePath = document.getElementById('topStoragePath');
+    const focusModeBtn = document.getElementById('focusModeBtn');
+    const focusToolbar = document.getElementById('focusToolbar');
+    const exitFocusBtn = document.getElementById('exitFocusBtn');
+    const zenScaleControls = document.getElementById('zenScaleControls');
+    const zenScaleRange = document.getElementById('zenScaleRange');
+    const zenScaleDownBtn = document.getElementById('zenScaleDownBtn');
+    const zenScaleUpBtn = document.getElementById('zenScaleUpBtn');
+    const zenScaleValue = document.getElementById('zenScaleValue');
+    const celebrationLayer = document.getElementById('celebrationLayer');
+    const crmActions = document.getElementById('crmActions');
+    const crmView = document.getElementById('crmView');
+    const productionView = document.getElementById('productionView');
+    const zenView = document.getElementById('zenView');
+    const settingsView = document.getElementById('settingsView');
+    const settingsBusinessNameInput = document.getElementById('settingsBusinessNameInput');
+    const settingsOwnerNameInput = document.getElementById('settingsOwnerNameInput');
+    const settingsOwnerTitleInput = document.getElementById('settingsOwnerTitleInput');
+    const settingsOwnerEmailInput = document.getElementById('settingsOwnerEmailInput');
+    const settingsOwnerPhoneInput = document.getElementById('settingsOwnerPhoneInput');
+    const settingsSenderNameInput = document.getElementById('settingsSenderNameInput');
+    const settingsSenderEmailInput = document.getElementById('settingsSenderEmailInput');
+    const settingsAutoCcOwnerInput = document.getElementById('settingsAutoCcOwnerInput');
+    const settingsLiveDataPathInput = document.getElementById('settingsLiveDataPathInput');
+    const settingsBackupDirectoryInput = document.getElementById('settingsBackupDirectoryInput');
+    const chooseBackupFolderBtn = document.getElementById('chooseBackupFolderBtn');
+    const openBackupFolderBtn = document.getElementById('openBackupFolderBtn');
+    const clearBackupFolderBtn = document.getElementById('clearBackupFolderBtn');
+    const settingsProviderStatus = document.getElementById('settingsProviderStatus');
+    const settingsConnectEmailBtn = document.getElementById('settingsConnectEmailBtn');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const settingsTemplateSelect = document.getElementById('settingsTemplateSelect');
+    const settingsDefaultTemplateSelect = document.getElementById('settingsDefaultTemplateSelect');
+    const settingsTemplateNameInput = document.getElementById('settingsTemplateNameInput');
+    const settingsTemplateSubjectInput = document.getElementById('settingsTemplateSubjectInput');
+    const settingsTemplateBodyInput = document.getElementById('settingsTemplateBodyInput');
+    const newTemplateBtn = document.getElementById('newTemplateBtn');
+    const deleteTemplateBtn = document.getElementById('deleteTemplateBtn');
+    const saveTemplateBtn = document.getElementById('saveTemplateBtn');
+    const resetTemplateBtn = document.getElementById('resetTemplateBtn');
+    const productionRoadmap = document.getElementById('productionRoadmap');
+    const productionInput = document.getElementById('productionInput');
+    const addProductionBtn = document.getElementById('addProductionBtn');
+    const productionNotes = document.getElementById('productionNotes');
+    const saveProductionNotesBtn = document.getElementById('saveProductionNotesBtn');
+    const productionBuilds = document.getElementById('productionBuilds');
+    const priorityList = document.getElementById('priorityList');
+    const priorityInput = document.getElementById('priorityInput');
+    const addPriorityBtn = document.getElementById('addPriorityBtn');
+    const zenTodoList = document.getElementById('zenTodoList');
+    const hideDoneTodosToggle = document.getElementById('hideDoneTodosToggle');
+    const zenTodoInput = document.getElementById('zenTodoInput');
+    const addZenTodoBtn = document.getElementById('addZenTodoBtn');
+    const zenSubtaskInput = document.getElementById('zenSubtaskInput');
+    const addZenSubtaskBtn = document.getElementById('addZenSubtaskBtn');
+    const dailyQuote = document.getElementById('dailyQuote');
+    const dayProgressValue = document.getElementById('dayProgressValue');
+    const dayProgressFill = document.getElementById('dayProgressFill');
+    const zenPlannerGrid = document.getElementById('zenPlannerGrid');
+    const zenDivider = document.getElementById('zenDivider');
+    const dayPlannerGrid = document.getElementById('dayPlannerGrid');
+    const dayDateInput = document.getElementById('dayDateInput');
+    const todayBtn = document.getElementById('todayBtn');
+    const zenEventModal = document.getElementById('zenEventModal');
+    const zenEventTitle = document.getElementById('zenEventTitle');
+    const closeZenEventModalBtn = document.getElementById('closeZenEventModalBtn');
+    const zenEventNameInput = document.getElementById('zenEventNameInput');
+    const zenEventStatusInput = document.getElementById('zenEventStatusInput');
+    const zenEventDateInput = document.getElementById('zenEventDateInput');
+    const zenEventTimeInput = document.getElementById('zenEventTimeInput');
+    const zenEventDurationInput = document.getElementById('zenEventDurationInput');
+    const zenEventColorInput = document.getElementById('zenEventColorInput');
+    const zenEventNotesInput = document.getElementById('zenEventNotesInput');
+    const deleteZenEventBtn = document.getElementById('deleteZenEventBtn');
+    const cancelZenEventBtn = document.getElementById('cancelZenEventBtn');
+    const saveZenEventBtn = document.getElementById('saveZenEventBtn');
+    const zenTaskModal = document.getElementById('zenTaskModal');
+    const zenTaskTitle = document.getElementById('zenTaskTitle');
+    const closeZenTaskModalBtn = document.getElementById('closeZenTaskModalBtn');
+    const zenTaskNameInput = document.getElementById('zenTaskNameInput');
+    const zenTaskStatusInput = document.getElementById('zenTaskStatusInput');
+    const zenTaskColorInput = document.getElementById('zenTaskColorInput');
+    const zenTaskTypeInput = document.getElementById('zenTaskTypeInput');
+    const zenTaskNotesInput = document.getElementById('zenTaskNotesInput');
+    const zenTaskSubtasksList = document.getElementById('zenTaskSubtasksList');
+    const zenTaskSubtaskInput = document.getElementById('zenTaskSubtaskInput');
+    const addZenTaskSubtaskBtn = document.getElementById('addZenTaskSubtaskBtn');
+    const deleteZenTaskBtn = document.getElementById('deleteZenTaskBtn');
+    const cancelZenTaskModalBtn = document.getElementById('cancelZenTaskModalBtn');
+    const saveZenTaskBtn = document.getElementById('saveZenTaskBtn');
+    const activityList = document.getElementById('activityList');
+    const healthEngagement = document.getElementById('healthEngagement');
+    const healthDelivery = document.getElementById('healthDelivery');
+    const healthFinancials = document.getElementById('healthFinancials');
+    const opportunityWorkbench = document.getElementById('opportunityWorkbench');
+    const oppTodoList = document.getElementById('oppTodoList');
+    const oppTodoInput = document.getElementById('oppTodoInput');
+    const addOppTodoBtn = document.getElementById('addOppTodoBtn');
+    const oppFileList = document.getElementById('oppFileList');
+    const oppFileInput = document.getElementById('oppFileInput');
+    const addOppFileBtn = document.getElementById('addOppFileBtn');
+    const oppDetailNotes = document.getElementById('oppDetailNotes');
+    const saveOppDetailBtn = document.getElementById('saveOppDetailBtn');
+
+    function loadData() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        return JSON.parse(stored);
+      }
+      const seeded = {
+        leads: [
+          { id: id(), name: 'North Ridge Retrofit', company: 'Northridge Energy', contact: '', email: 'ops@northridge.com', source: 'Referral', status: 'Qualified', leadState: 'Live', value: 185000, owner: 'M. Chen' },
+          { id: id(), name: 'Harbor Pump Station', company: 'City of Aurora', contact: '', email: 'rfp@aurora.gov', source: 'Bid Portal', status: 'Contacted', leadState: 'Live', value: 92000, owner: 'A. Rivera' }
+        ],
+        clients: [
+          { id: id(), name: 'Galen Industrial', industry: 'Manufacturing', region: 'Midwest', status: 'Active', accountLead: 'K. Briggs', renewal: '2026-06-30' }
+        ],
+        contacts: [
+          { id: id(), name: 'Priya Kapoor', company: 'Galen Industrial', role: 'Facilities Director', email: 'priya@galenindustrial.com', phone: '+1 (312) 555-1043', interests: 'Energy efficiency, resiliency planning', quoteValue: 120000, quoteStage: 'Negotiation' },
+          { id: id(), name: 'Luis Moreno', company: 'City of Aurora', role: 'Procurement Lead', email: 'luis@aurora.gov', phone: '+1 (720) 555-1881', interests: 'Water systems, regulatory compliance', quoteValue: 0, quoteStage: 'None' }
+        ],
+        projects: [
+          { id: id(), name: 'Bayline Turbine Upgrade', client: 'Galen Industrial', phase: 'Execution', budget: 340000, manager: 'D. Patel', deadline: '2026-04-15' }
+        ],
+        opportunities: [
+          { id: id(), name: 'Aurora Pump Station Services', company: 'City of Aurora', contact: '', lead: '', stage: 'Proposal', value: 92000, owner: 'A. Rivera', startDate: '2026-02-15', closeDate: '2026-03-12', timeline: '4-6 weeks', description: 'Upgrade scope, compliance review, phased commissioning.' }
+        ],
+        visits: [
+          { id: id(), contactId: '', company: 'City of Aurora', date: '2026-02-06', notes: 'Site walkthrough and pump room inspection.' }
+        ],
+        orders: [
+          { id: id(), contactId: '', company: 'Galen Industrial', value: 48000, status: 'In Progress', date: '2026-01-30' }
+        ],
+        opportunityTodos: {},
+        opportunityFiles: {},
+        proposals: [
+          { id: id(), name: 'Aurora Pump Station RFP', client: 'City of Aurora', stage: 'Submitted', value: 92000, owner: 'A. Rivera', due: '2026-02-18' },
+          { id: id(), name: 'North Ridge Retrofit', client: 'Northridge Energy', stage: 'Negotiation', value: 185000, owner: 'M. Chen', due: '2026-03-01' }
+        ],
+        invoices: [
+          { id: id(), number: 'INV-2048', client: 'Galen Industrial', amount: 42000, status: 'Sent', issued: '2026-01-12', due: '2026-02-11' }
+        ],
+        tasks: [
+          { id: id(), title: 'Finalize seismic calculations', owner: 'D. Patel', priority: 'High', status: 'In Progress', due: '2026-02-10', related: 'Bayline Turbine Upgrade' },
+          { id: id(), title: 'Prep proposal presentation deck', owner: 'A. Rivera', priority: 'Medium', status: 'Open', due: '2026-02-14', related: 'Aurora Pump Station RFP' }
+        ],
+        notes: [
+          { id: id(), title: 'Kickoff meeting highlights', related: 'Bayline Turbine Upgrade', author: 'D. Patel', category: 'Meeting', summary: 'Client wants phased shutdown schedule. Deliverables due within 6 weeks.' }
+        ],
+        email: [
+          { id: id(), subject: 'RFP Clarifications', contact: 'Luis Moreno', status: 'Replied', date: '2026-02-03', owner: 'A. Rivera' }
+        ],
+        contactNotes: {},
+        recordNotes: {},
+        ui: {
+          mode: 'crm',
+          showTabs: true,
+          focusMode: false,
+          focusZenScale: 100,
+          zenSplit: 46,
+          lastCelebrationDate: null
+        },
+        settings: getDefaultSettings(),
+        zen: {
+          priorities: [],
+          todos: [],
+          dayPlanByDate: {},
+          selectedTodoId: null,
+          selectedDate: null
+        },
+        production: {
+          roadmap: [],
+          notes: '',
+          builds: []
+        }
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+      return seeded;
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      persistDataToDisk();
+    }
+
+    function persistDataToDisk() {
+      if (!window.crm || typeof window.crm.writeData !== 'function') return;
+      window.crm.writeData(state.data).catch((error) => {
+        console.error('Failed to persist planner data to disk.', error);
+      });
+    }
+
+    async function initializeDataFromDisk() {
+      if (!window.crm || typeof window.crm.readData !== 'function') return;
+      try {
+        const result = await window.crm.readData();
+        if (!result || !result.ok) {
+          console.error('Failed to read planner data from disk.', result?.error || 'Unknown error');
+          return;
+        }
+        if (result.data && typeof result.data === 'object') {
+          state.data = result.data;
+          ensureNotesStore();
+          state.mode = state.data.ui.mode || 'crm';
+          state.emailConnected = !!state.data.ui.email.connected;
+          state.emailProvider = state.data.ui.email.provider || 'mail';
+          state.activeSettingsTemplateId = state.data.settings?.defaultTemplateId || null;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+          buildNav();
+          render();
+          syncEmailUi();
+          return;
+        }
+        persistDataToDisk();
+      } catch (error) {
+        console.error('Unexpected error loading planner data from disk.', error);
+      }
+    }
+
+    async function initializeStorageIndicator() {
+      if (!window.crm || typeof window.crm.getDataPath !== 'function') {
+        if (storagePathLabel) storagePathLabel.textContent = 'Local browser storage';
+        if (topStoragePath) topStoragePath.textContent = 'Data: browser storage';
+        if (settingsLiveDataPathInput) settingsLiveDataPathInput.value = 'Local browser storage';
+        return;
+      }
+      try {
+        const result = await window.crm.getDataPath();
+        const pathText = result?.path || 'Unknown path';
+        if (storagePathLabel) {
+          storagePathLabel.textContent = pathText;
+          storagePathLabel.title = pathText;
+        }
+        if (topStoragePath) {
+          topStoragePath.textContent = `Data: ${pathText}`;
+          topStoragePath.title = pathText;
+        }
+        if (settingsLiveDataPathInput) {
+          settingsLiveDataPathInput.value = pathText;
+          settingsLiveDataPathInput.title = pathText;
+        }
+      } catch (error) {
+        console.error('Failed to resolve data path.', error);
+      }
+    }
+
+    async function openDataFolder() {
+      if (!window.crm || typeof window.crm.openDataFolder !== 'function') {
+        alert('Open folder is not available in this environment.');
+        return;
+      }
+      const result = await window.crm.openDataFolder();
+      if (!result?.ok) {
+        alert(`Could not open data folder: ${result?.error || 'Unknown error'}`);
+      }
+    }
+
+    async function exportBackup() {
+      if (!window.crm || typeof window.crm.exportBackup !== 'function') {
+        alert('Backup export is not available in this environment.');
+        return;
+      }
+      const backupDir = state.data.settings?.backupDirectory || '';
+      const result = await window.crm.exportBackup(state.data, backupDir);
+      if (result?.ok) {
+        alert(`Backup exported to:\n${result.path}`);
+        return;
+      }
+      if (!result?.canceled) {
+        alert(`Backup export failed: ${result?.error || 'Unknown error'}`);
+      }
+    }
+
+    async function importBackup() {
+      if (!window.crm || typeof window.crm.importBackup !== 'function') {
+        alert('Backup import is not available in this environment.');
+        return;
+      }
+      const result = await window.crm.importBackup();
+      if (!result?.ok) {
+        if (!result?.canceled) {
+          alert(`Backup import failed: ${result?.error || 'Unknown error'}`);
+        }
+        return;
+      }
+      if (!result.data || typeof result.data !== 'object') {
+        alert('The selected file does not contain valid planner data.');
+        return;
+      }
+      state.data = result.data;
+      ensureNotesStore();
+      state.mode = state.data.ui.mode || 'crm';
+      state.emailConnected = !!state.data.ui.email.connected;
+      state.emailProvider = state.data.ui.email.provider || 'mail';
+      state.activeSettingsTemplateId = state.data.settings?.defaultTemplateId || null;
+      state.selected = null;
+      saveData();
+      buildNav();
+      render();
+      syncEmailUi();
+      alert(`Backup imported from:\n${result.path}`);
+    }
+
+    function normalizeEmailTemplate(template, index = 0) {
+      const fallback = DEFAULT_EMAIL_TEMPLATES[index] || DEFAULT_EMAIL_TEMPLATES[0];
+      const safeTemplate = template && typeof template === 'object' ? template : {};
+      return {
+        id: (safeTemplate.id || `template-${id()}`).toString(),
+        name: (safeTemplate.name || fallback.name || `Template ${index + 1}`).toString(),
+        subject: (safeTemplate.subject || fallback.subject || '').toString(),
+        body: (safeTemplate.body || fallback.body || '').toString()
+      };
+    }
+
+    function ensureSettingsStore() {
+      const defaults = getDefaultSettings();
+      if (!state.data.settings || typeof state.data.settings !== 'object') {
+        state.data.settings = defaults;
+        return;
+      }
+      const settings = state.data.settings;
+      settings.businessName = typeof settings.businessName === 'string' ? settings.businessName : defaults.businessName;
+      settings.ownerName = typeof settings.ownerName === 'string' ? settings.ownerName : defaults.ownerName;
+      settings.ownerTitle = typeof settings.ownerTitle === 'string' ? settings.ownerTitle : defaults.ownerTitle;
+      settings.ownerEmail = typeof settings.ownerEmail === 'string' ? settings.ownerEmail : defaults.ownerEmail;
+      settings.ownerPhone = typeof settings.ownerPhone === 'string' ? settings.ownerPhone : defaults.ownerPhone;
+      settings.senderName = typeof settings.senderName === 'string' ? settings.senderName : defaults.senderName;
+      settings.senderEmail = typeof settings.senderEmail === 'string' ? settings.senderEmail : defaults.senderEmail;
+      settings.backupDirectory = typeof settings.backupDirectory === 'string' ? settings.backupDirectory : defaults.backupDirectory;
+      settings.autoCcOwner = typeof settings.autoCcOwner === 'boolean' ? settings.autoCcOwner : defaults.autoCcOwner;
+
+      if (!Array.isArray(settings.emailTemplates) || settings.emailTemplates.length === 0) {
+        settings.emailTemplates = cloneDefaultEmailTemplates();
+      }
+      settings.emailTemplates = settings.emailTemplates.map((template, index) => normalizeEmailTemplate(template, index));
+
+      const templateIds = new Set(settings.emailTemplates.map((template) => template.id));
+      if (typeof settings.defaultTemplateId !== 'string' || !templateIds.has(settings.defaultTemplateId)) {
+        settings.defaultTemplateId = settings.emailTemplates[0].id;
+      }
+    }
+
+    function ensureNotesStore() {
+      const requiredArrays = ['leads', 'clients', 'contacts', 'opportunities', 'projects', 'proposals', 'invoices', 'tasks', 'notes', 'email', 'visits', 'orders'];
+      requiredArrays.forEach((key) => {
+        if (!Array.isArray(state.data[key])) state.data[key] = [];
+      });
+      if (!state.data.opportunityTodos || typeof state.data.opportunityTodos !== 'object') {
+        state.data.opportunityTodos = {};
+      }
+      if (!state.data.opportunityFiles || typeof state.data.opportunityFiles !== 'object') {
+        state.data.opportunityFiles = {};
+      }
+      if (!state.data.recordNotes) state.data.recordNotes = {};
+      if (state.data.contactNotes && !state.data.recordNotes.contacts) {
+        state.data.recordNotes.contacts = { ...state.data.contactNotes };
+      }
+      if (!state.data.ui) {
+        state.data.ui = { mode: 'crm', showTabs: true, focusMode: false, focusZenScale: 100, lastCelebrationDate: null };
+      }
+      if (!['crm', 'production', 'zen', 'settings'].includes(state.data.ui.mode)) {
+        state.data.ui.mode = 'crm';
+      }
+      if (typeof state.data.ui.focusMode !== 'boolean') {
+        state.data.ui.focusMode = false;
+      }
+      if (typeof state.data.ui.focusZenScale !== 'number') {
+        state.data.ui.focusZenScale = 100;
+      }
+      if (typeof state.data.ui.zenSplit !== 'number') {
+        state.data.ui.zenSplit = 46;
+      }
+      if (!('lastCelebrationDate' in state.data.ui)) {
+        state.data.ui.lastCelebrationDate = null;
+      }
+      if (!state.data.ui.email || typeof state.data.ui.email !== 'object') {
+        state.data.ui.email = { connected: false, provider: 'mail' };
+      }
+      if (typeof state.data.ui.email.connected !== 'boolean') {
+        state.data.ui.email.connected = false;
+      }
+      if (!['mail', 'outlook'].includes(state.data.ui.email.provider)) {
+        state.data.ui.email.provider = 'mail';
+      }
+      ensureSettingsStore();
+      if (!state.data.zen) {
+        state.data.zen = { priorities: [], todos: [], dayPlanByDate: {}, selectedTodoId: null, selectedDate: null };
+      }
+      state.data.zen.priorities = (state.data.zen.priorities || []).map((item) => normalizeZenItem(item, 'priority'));
+      state.data.zen.todos = (state.data.zen.todos || []).map((item) => normalizeZenItem(item, 'todo'));
+      if (!state.data.zen.dayPlanByDate) {
+        state.data.zen.dayPlanByDate = {};
+      }
+      if (!state.data.zen.selectedDate) {
+        state.data.zen.selectedDate = new Date().toISOString().slice(0, 10);
+      }
+      if (typeof state.data.zen.hideDoneTodos !== 'boolean') {
+        state.data.zen.hideDoneTodos = false;
+      }
+      if (!state.data.production) {
+        state.data.production = { roadmap: [], notes: '', builds: [] };
+      }
+    }
+
+    function id() {
+      return Math.random().toString(36).slice(2, 9);
+    }
+
+    function formatCurrency(value) {
+      if (value === undefined || value === null || value === '' || value === '-') return '-';
+      const num = Number(value);
+      if (Number.isNaN(num)) return '-';
+      return `$${num.toLocaleString()}`;
+    }
+
+    function formatFieldValue(field, row) {
+      if (field.type === 'relation') {
+        return getRelationName(field.relation, row[field.key]) || '-';
+      }
+      return row[field.key] ?? '-';
+    }
+
+    function getRelationName(entityKey, idValue) {
+      if (!idValue) return '';
+      const list = state.data[entityKey] || [];
+      const found = list.find(item => item.id === idValue);
+      return found ? (found.name || found.title || found.subject || 'Record') : '';
+    }
+
+    function buildNav() {
+      navEl.innerHTML = '';
+      Object.entries(ENTITIES).forEach(([key, entity]) => {
+        const btn = document.createElement('button');
+        btn.textContent = entity.label;
+        btn.dataset.entity = key;
+        if (key === state.entity) btn.classList.add('active');
+        btn.addEventListener('click', () => selectEntity(key));
+        navEl.appendChild(btn);
+      });
+    }
+
+    function selectEntity(entityKey) {
+      state.entity = entityKey;
+      state.selected = null;
+      buildNav();
+      render();
+    }
+
+    function render() {
+      renderMode();
+      if (state.mode !== 'crm') {
+        return;
+      }
+      const entity = ENTITIES[state.entity];
+      panelTitle.textContent = entity.label;
+      panelSubtitle.textContent = state.entity === 'dashboard'
+        ? 'Executive overview of the pipeline'
+        : `Active ${entity.label.toLowerCase()} and recent updates`;
+      panelBadge.textContent = new Date().getFullYear();
+
+      if (state.entity === 'dashboard') {
+        renderMetrics();
+        renderFilters();
+        renderPipelineTable();
+        renderDetail(null);
+        detailNotes.style.display = 'none';
+        if (contactRollup) contactRollup.style.display = 'none';
+        if (opportunityWorkbench) opportunityWorkbench.style.display = 'none';
+        return;
+      }
+
+      detailNotes.style.display = 'grid';
+      if (contactRollup) contactRollup.style.display = state.entity === 'contacts' ? 'grid' : 'none';
+      if (opportunityWorkbench) opportunityWorkbench.style.display = state.entity === 'opportunities' ? 'grid' : 'none';
+      renderMetrics();
+      renderFilters();
+      renderTable(state.entity);
+      renderDetail(state.selected);
+    }
+
+    function renderMode() {
+      applyFocusMode();
+      crmView.style.display = state.mode === 'crm' ? 'grid' : 'none';
+      productionView.style.display = state.mode === 'production' ? 'grid' : 'none';
+      zenView.style.display = state.mode === 'zen' ? 'grid' : 'none';
+      settingsView.style.display = state.mode === 'settings' ? 'grid' : 'none';
+      crmActions.style.display = state.mode === 'crm' ? 'grid' : 'none';
+      navEl.style.display = state.mode === 'crm' ? 'grid' : 'none';
+      modeTabs.style.display = state.data.ui.showTabs ? 'grid' : 'none';
+      toggleTabsBtn.textContent = state.data.ui.showTabs ? 'Hide' : 'Show';
+
+      modeTabs.querySelectorAll('button[data-mode]').forEach((btn) => {
+        const isActive = btn.dataset.mode === state.mode;
+        btn.classList.toggle('secondary', !isActive);
+      });
+
+      if (state.mode === 'production') {
+        renderProductionPlanner();
+      }
+      if (state.mode === 'zen') {
+        renderZenPlanner();
+      }
+      if (state.mode === 'settings') {
+        renderSettingsView();
+      }
+    }
+
+    function applyFocusMode() {
+      const enabled = !!state.data.ui.focusMode;
+      document.body.classList.toggle('focus-mode', enabled);
+      if (focusModeBtn) {
+        focusModeBtn.textContent = enabled ? 'Exit Focus' : 'Focus';
+      }
+      if (focusToolbar) {
+        focusToolbar.style.display = enabled ? 'inline-flex' : 'none';
+      }
+      updateZenFocusScale();
+      updateFocusToolbar();
+    }
+
+    function toggleFocusMode() {
+      state.data.ui.focusMode = !state.data.ui.focusMode;
+      saveData();
+      renderMode();
+    }
+
+    function updateFocusToolbar() {
+      const showZenControls = state.data.ui.focusMode && state.mode === 'zen';
+      if (zenScaleControls) {
+        zenScaleControls.style.display = showZenControls ? 'inline-flex' : 'none';
+      }
+    }
+
+    function updateZenFocusScale() {
+      const scale = Number(state.data.ui.focusZenScale || 100);
+      if (zenScaleRange) zenScaleRange.value = String(scale);
+      if (zenScaleValue) zenScaleValue.textContent = `${scale}%`;
+      const zenPanel = zenView ? zenView.querySelector('.panel') : null;
+      if (!zenPanel) return;
+      if (state.data.ui.focusMode && state.mode === 'zen') {
+        zenPanel.style.zoom = String(scale / 100);
+      } else {
+        zenPanel.style.zoom = '1';
+      }
+    }
+
+    function adjustZenScale(delta) {
+      const current = Number(state.data.ui.focusZenScale || 100);
+      const next = Math.max(80, Math.min(140, current + delta));
+      state.data.ui.focusZenScale = next;
+      saveData();
+      updateZenFocusScale();
+    }
+
+    function getSettings() {
+      ensureSettingsStore();
+      return state.data.settings;
+    }
+
+    function getSenderName(settings = getSettings()) {
+      return settings.senderName.trim() || settings.ownerName.trim() || 'Strata Team';
+    }
+
+    function getSenderEmail(settings = getSettings()) {
+      return settings.senderEmail.trim() || settings.ownerEmail.trim() || '';
+    }
+
+    function getEmailTemplates() {
+      const settings = getSettings();
+      return settings.emailTemplates || [];
+    }
+
+    function getEmailTemplate(templateId) {
+      const templates = getEmailTemplates();
+      if (!templates.length) return null;
+      if (!templateId) return templates[0];
+      return templates.find((template) => template.id === templateId) || templates[0];
+    }
+
+    function populateTemplateSelect(selectEl, templates, selectedId) {
+      if (!selectEl) return;
+      selectEl.innerHTML = '';
+      templates.forEach((template) => {
+        const option = document.createElement('option');
+        option.value = template.id;
+        option.textContent = template.name;
+        selectEl.appendChild(option);
+      });
+      if (!templates.length) return;
+      const nextValue = templates.some((template) => template.id === selectedId) ? selectedId : templates[0].id;
+      selectEl.value = nextValue;
+    }
+
+    function renderSettingsTemplateSelectors() {
+      const settings = getSettings();
+      const templates = getEmailTemplates();
+      populateTemplateSelect(settingsTemplateSelect, templates, state.activeSettingsTemplateId || settings.defaultTemplateId);
+      populateTemplateSelect(settingsDefaultTemplateSelect, templates, settings.defaultTemplateId);
+      if (!state.activeSettingsTemplateId || !templates.some((template) => template.id === state.activeSettingsTemplateId)) {
+        state.activeSettingsTemplateId = settingsTemplateSelect?.value || settings.defaultTemplateId;
+      }
+    }
+
+    function populateSettingsTemplateEditor(templateId) {
+      const template = getEmailTemplate(templateId);
+      if (!template) {
+        settingsTemplateNameInput.value = '';
+        settingsTemplateSubjectInput.value = '';
+        settingsTemplateBodyInput.value = '';
+        return;
+      }
+      state.activeSettingsTemplateId = template.id;
+      settingsTemplateNameInput.value = template.name || '';
+      settingsTemplateSubjectInput.value = template.subject || '';
+      settingsTemplateBodyInput.value = template.body || '';
+      if (settingsTemplateSelect) settingsTemplateSelect.value = template.id;
+    }
+
+    function renderSettingsView() {
+      const settings = getSettings();
+      settingsBusinessNameInput.value = settings.businessName || '';
+      settingsOwnerNameInput.value = settings.ownerName || '';
+      settingsOwnerTitleInput.value = settings.ownerTitle || '';
+      settingsOwnerEmailInput.value = settings.ownerEmail || '';
+      settingsOwnerPhoneInput.value = settings.ownerPhone || '';
+      settingsSenderNameInput.value = settings.senderName || '';
+      settingsSenderEmailInput.value = settings.senderEmail || '';
+      settingsAutoCcOwnerInput.checked = !!settings.autoCcOwner;
+      settingsBackupDirectoryInput.value = settings.backupDirectory || '';
+      settingsLiveDataPathInput.value = (topStoragePath?.title || storagePathLabel?.title || storagePathLabel?.textContent || '').replace(/^Data:\s*/i, '');
+      renderSettingsTemplateSelectors();
+      populateSettingsTemplateEditor(state.activeSettingsTemplateId || settings.defaultTemplateId);
+      syncEmailUi();
+    }
+
+    function saveSettingsFromForm() {
+      const settings = getSettings();
+      settings.businessName = settingsBusinessNameInput.value.trim() || 'Strata Engineering';
+      settings.ownerName = settingsOwnerNameInput.value.trim();
+      settings.ownerTitle = settingsOwnerTitleInput.value.trim();
+      settings.ownerEmail = settingsOwnerEmailInput.value.trim();
+      settings.ownerPhone = settingsOwnerPhoneInput.value.trim();
+      settings.senderName = settingsSenderNameInput.value.trim();
+      settings.senderEmail = settingsSenderEmailInput.value.trim();
+      settings.autoCcOwner = !!settingsAutoCcOwnerInput.checked;
+      saveData();
+      renderSettingsView();
+    }
+
+    function createNewEmailTemplate() {
+      const settings = getSettings();
+      const nextIndex = (settings.emailTemplates || []).length + 1;
+      const template = {
+        id: `template-${id()}`,
+        name: `Template ${nextIndex}`,
+        subject: '',
+        body: ''
+      };
+      settings.emailTemplates.unshift(template);
+      state.activeSettingsTemplateId = template.id;
+      if (!settings.defaultTemplateId) {
+        settings.defaultTemplateId = template.id;
+      }
+      saveData();
+      renderSettingsView();
+      if (settingsTemplateNameInput) settingsTemplateNameInput.focus();
+    }
+
+    function saveActiveEmailTemplate() {
+      const settings = getSettings();
+      const templates = settings.emailTemplates || [];
+      const templateId = state.activeSettingsTemplateId || settingsTemplateSelect?.value;
+      const template = templates.find((item) => item.id === templateId);
+      if (!template) return;
+      const name = settingsTemplateNameInput.value.trim();
+      const subject = settingsTemplateSubjectInput.value.trim();
+      const body = settingsTemplateBodyInput.value.trim();
+      if (!name) {
+        alert('Template name is required.');
+        return;
+      }
+      if (!subject) {
+        alert('Template subject is required.');
+        return;
+      }
+      if (!body) {
+        alert('Template body is required.');
+        return;
+      }
+      template.name = name;
+      template.subject = subject;
+      template.body = body;
+      const chosenDefaultId = settingsDefaultTemplateSelect?.value;
+      if (chosenDefaultId && templates.some((item) => item.id === chosenDefaultId)) {
+        settings.defaultTemplateId = chosenDefaultId;
+      }
+      saveData();
+      renderSettingsView();
+    }
+
+    function deleteActiveEmailTemplate() {
+      const settings = getSettings();
+      const templates = settings.emailTemplates || [];
+      if (templates.length <= 1) {
+        alert('At least one template is required.');
+        return;
+      }
+      const templateId = state.activeSettingsTemplateId || settingsTemplateSelect?.value;
+      const idx = templates.findIndex((item) => item.id === templateId);
+      if (idx < 0) return;
+      const [removed] = templates.splice(idx, 1);
+      if (removed && settings.defaultTemplateId === removed.id) {
+        settings.defaultTemplateId = templates[0].id;
+      }
+      state.activeSettingsTemplateId = templates[0]?.id || null;
+      saveData();
+      renderSettingsView();
+    }
+
+    function resetEmailTemplates() {
+      const ok = confirm('Reset all templates to defaults?');
+      if (!ok) return;
+      const settings = getSettings();
+      settings.emailTemplates = cloneDefaultEmailTemplates();
+      settings.defaultTemplateId = settings.emailTemplates[0].id;
+      state.activeSettingsTemplateId = settings.defaultTemplateId;
+      saveData();
+      renderSettingsView();
+    }
+
+    async function chooseBackupFolder() {
+      if (!window.crm || typeof window.crm.pickFolder !== 'function') {
+        alert('Folder picker is not available in this environment.');
+        return;
+      }
+      const result = await window.crm.pickFolder();
+      if (!result?.ok) {
+        return;
+      }
+      const settings = getSettings();
+      settings.backupDirectory = result.path || '';
+      saveData();
+      renderSettingsView();
+    }
+
+    async function openBackupFolder() {
+      const settings = getSettings();
+      if (!settings.backupDirectory) {
+        alert('No backup folder is configured yet.');
+        return;
+      }
+      if (!window.crm || typeof window.crm.openPath !== 'function') {
+        alert('Open folder is not available in this environment.');
+        return;
+      }
+      const result = await window.crm.openPath(settings.backupDirectory);
+      if (!result?.ok) {
+        alert(`Could not open folder: ${result?.error || 'Unknown error'}`);
+      }
+    }
+
+    function clearBackupFolder() {
+      const settings = getSettings();
+      settings.backupDirectory = '';
+      saveData();
+      renderSettingsView();
+    }
+
+    function normalizeZenItem(item, type) {
+      if (typeof item === 'string') {
+        return {
+          id: id(),
+          text: item,
+          status: 'Planned',
+          color: type === 'priority' ? '#6be7c8' : '#92a7ff',
+          notes: '',
+          subtasks: []
+        };
+      }
+      return {
+        id: item.id || id(),
+        text: item.text || 'Untitled',
+        status: item.status || 'Planned',
+        color: item.color || (type === 'priority' ? '#6be7c8' : '#92a7ff'),
+        notes: item.notes || '',
+        subtasks: Array.isArray(item.subtasks) ? item.subtasks.map((sub) => {
+          if (typeof sub === 'string') return { id: id(), text: sub, done: false };
+          return { id: sub.id || id(), text: sub.text || '', done: !!sub.done };
+        }).filter((sub) => sub.text.trim().length > 0) : []
+      };
+    }
+
+    function isDoneStatus(status) {
+      return String(status).toLowerCase() === 'done';
+    }
+
+    function getDailyQuote() {
+      const quotes = [
+        'Small focused actions compound into serious progress.',
+        'Clarity beats intensity. Define the next move and execute.',
+        'Protect your deep work first, react second.',
+        'Consistency is a strategy, not a mood.',
+        'Finish one important thing before starting three new things.',
+        'Great days are planned, not improvised.',
+        'Progress prefers structure over pressure.'
+      ];
+      const dateKey = state.data.zen.selectedDate || new Date().toISOString().slice(0, 10);
+      const seed = dateKey.split('-').reduce((sum, part) => sum + Number(part), 0);
+      return quotes[seed % quotes.length];
+    }
+
+    function updateDayProgress() {
+      const priorities = state.data.zen.priorities || [];
+      const todos = state.data.zen.todos || [];
+      const events = state.data.zen.dayPlanByDate[state.data.zen.selectedDate] || [];
+      const total = priorities.length + todos.length + events.length;
+      const doneCount = priorities.filter((p) => isDoneStatus(p.status)).length
+        + todos.filter((t) => isDoneStatus(t.status)).length
+        + events.filter((e) => isDoneStatus(e.status)).length;
+      const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+      dayProgressValue.textContent = `${percent}%`;
+      dayProgressFill.style.width = `${percent}%`;
+      maybeTriggerCelebration(percent, total);
+    }
+
+    function maybeTriggerCelebration(percent, total) {
+      const dateKey = state.data.zen.selectedDate;
+      if (!dateKey) return;
+      if (percent === 100 && total > 0) {
+        if (state.data.ui.lastCelebrationDate !== dateKey) {
+          state.data.ui.lastCelebrationDate = dateKey;
+          saveData();
+          launchCelebration();
+        }
+        return;
+      }
+      if (state.data.ui.lastCelebrationDate === dateKey) {
+        state.data.ui.lastCelebrationDate = null;
+        saveData();
+      }
+    }
+
+    function launchCelebration() {
+      if (!celebrationLayer) return;
+      celebrationLayer.innerHTML = '';
+      celebrationLayer.classList.add('active');
+      const glitterColors = ['#ffd166', '#6be7c8', '#92a7ff', '#ff7f9f', '#ffffff'];
+      const balloonColors = ['#6be7c8', '#92a7ff', '#ffd166', '#ff7f9f', '#f45b69'];
+
+      for (let i = 0; i < 90; i += 1) {
+        const glitter = document.createElement('div');
+        glitter.className = 'glitter';
+        glitter.style.left = `${Math.random() * 100}%`;
+        glitter.style.background = glitterColors[Math.floor(Math.random() * glitterColors.length)];
+        glitter.style.animationDelay = `${Math.random() * 0.8}s`;
+        glitter.style.animationDuration = `${1.6 + Math.random() * 1.8}s`;
+        celebrationLayer.appendChild(glitter);
+      }
+
+      for (let i = 0; i < 14; i += 1) {
+        const balloon = document.createElement('div');
+        balloon.className = 'balloon';
+        balloon.style.left = `${4 + Math.random() * 92}%`;
+        balloon.style.background = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+        balloon.style.animationDelay = `${Math.random() * 0.7}s`;
+        balloon.style.animationDuration = `${3.2 + Math.random() * 1.8}s`;
+        celebrationLayer.appendChild(balloon);
+      }
+
+      setTimeout(() => {
+        celebrationLayer.classList.remove('active');
+        celebrationLayer.innerHTML = '';
+      }, 5500);
+    }
+
+    function renderZenPlanner() {
+      applyZenSplit();
+      const priorities = state.data.zen.priorities || [];
+      priorityList.innerHTML = priorities.length
+        ? priorities.map((p, i) => `
+          <div class="planner-item ${isDoneStatus(p.status) ? 'done' : ''}" data-priority-id="${p.id}" style="border-color:${p.color};">
+            <div class="planner-item-head">
+              <strong>${i + 1}. ${p.text}</strong>
+              <button class="btn secondary" data-priority-toggle="${p.id}">${isDoneStatus(p.status) ? 'Undo' : 'Done'}</button>
+            </div>
+            <div class="planner-item-meta">
+              <span class="mini-badge">${p.status}</span>
+              <span>${p.notes ? p.notes : 'No notes'}</span>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="subtle">Add up to 3 priorities.</div>';
+
+      const todos = state.data.zen.todos || [];
+      hideDoneTodosToggle.checked = !!state.data.zen.hideDoneTodos;
+      const visibleTodos = state.data.zen.hideDoneTodos
+        ? todos.filter((t) => !isDoneStatus(t.status))
+        : todos;
+      zenTodoList.innerHTML = visibleTodos.length
+        ? visibleTodos.map((t) => `
+          <div class="planner-item ${isDoneStatus(t.status) ? 'done' : ''}" data-todo-id="${t.id}" style="border-color:${t.color};">
+            <div class="planner-item-head">
+              <strong>${t.text}</strong>
+              <button class="btn secondary" data-todo-toggle="${t.id}">${isDoneStatus(t.status) ? 'Undo' : 'Done'}</button>
+            </div>
+            <div class="planner-item-meta">
+              <span class="mini-badge">${t.status}</span>
+              <span>${t.notes ? t.notes : 'No notes'}</span>
+            </div>
+            ${(t.subtasks || []).map(st => `<div class="subtask">- ${st.done ? '[x]' : '[ ]'} ${st.text}</div>`).join('')}
+            <div class="subtle">${t.id === state.data.zen.selectedTodoId ? 'Selected for subtasks' : ''}</div>
+          </div>
+        `).join('')
+        : '<div class="subtle">No tasks yet.</div>';
+
+      priorityList.querySelectorAll('[data-priority-id]').forEach((item) => {
+        item.addEventListener('dblclick', () => {
+          const rec = priorities.find((p) => p.id === item.dataset.priorityId);
+          if (rec) openZenTaskModal('priority', rec.id);
+        });
+      });
+      priorityList.querySelectorAll('[data-priority-toggle]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const rec = priorities.find((p) => p.id === btn.dataset.priorityToggle);
+          if (!rec) return;
+          rec.status = isDoneStatus(rec.status) ? 'Planned' : 'Done';
+          saveData();
+          renderZenPlanner();
+        });
+      });
+
+      zenTodoList.querySelectorAll('[data-todo-id]').forEach((item) => {
+        item.addEventListener('click', () => {
+          state.data.zen.selectedTodoId = item.dataset.todoId;
+          saveData();
+        });
+        item.addEventListener('dblclick', () => {
+          openZenTaskModal('todo', item.dataset.todoId);
+        });
+      });
+      zenTodoList.querySelectorAll('[data-todo-toggle]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const rec = todos.find((t) => t.id === btn.dataset.todoToggle);
+          if (!rec) return;
+          rec.status = isDoneStatus(rec.status) ? 'Planned' : 'Done';
+          saveData();
+          renderZenPlanner();
+        });
+      });
+
+      dailyQuote.textContent = getDailyQuote();
+      updateDayProgress();
+      dayDateInput.value = state.data.zen.selectedDate;
+      renderDayPlannerGrid();
+    }
+
+    function applyZenSplit() {
+      if (!zenPlannerGrid) return;
+      const split = Math.max(28, Math.min(72, Number(state.data.ui.zenSplit || 46)));
+      zenPlannerGrid.style.setProperty('--zen-left-width', `${split}%`);
+    }
+
+    function startZenResize(event) {
+      if (!zenPlannerGrid) return;
+      event.preventDefault();
+      const gridRect = zenPlannerGrid.getBoundingClientRect();
+
+      const onMove = (moveEvent) => {
+        const px = moveEvent.clientX - gridRect.left;
+        const pct = (px / gridRect.width) * 100;
+        const clamped = Math.max(28, Math.min(72, pct));
+        state.data.ui.zenSplit = clamped;
+        applyZenSplit();
+      };
+
+      const onUp = () => {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        saveData();
+      };
+
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    }
+
+    function renderDayPlannerGrid() {
+      const dateKey = state.data.zen.selectedDate;
+      const events = state.data.zen.dayPlanByDate[dateKey] || [];
+      const slots = buildTimeSlots();
+      const slotMap = buildSlotMap(slots, events);
+
+      dayPlannerGrid.innerHTML = slots.map((time) => {
+        const entries = slotMap.get(time) || [];
+        const startEntries = entries.filter((entry) => entry.isStart);
+        const hasCoverage = entries.length > 0;
+        const content = startEntries.length
+          ? startEntries.map((entry) => {
+              const spanSlots = Math.max(1, normalizeDuration(entry.event.duration) / 30);
+              const spanHeight = calcEventSpanHeight(spanSlots);
+              const doneClass = isDoneStatus(entry.event.status) ? 'done-event' : '';
+              return `
+                <div class="event-chip spanning ${doneClass}" data-event-id="${entry.event.id}" style="background:${entry.event.color}; height:${spanHeight}px;">
+                  <strong>${entry.event.title}</strong>
+                  <span class="event-status">${entry.event.status || 'Planned'}</span>
+                  <div class="event-meta">${entry.event.time} - ${eventEndTime(entry.event.time, entry.event.duration)} • ${entry.event.duration} min</div>
+                  <div class="event-meta">${entry.event.notes || 'No notes'}</div>
+                </div>
+              `;
+            }).join('')
+          : (hasCoverage ? '' : '<div class="subtle">Click to add</div>');
+        return `
+          <div class="day-slot" data-time="${time}" data-occupied="${hasCoverage ? '1' : '0'}">
+            <div class="slot-time">${time}</div>
+            <div class="day-slot-content">${content}</div>
+          </div>
+        `;
+      }).join('');
+
+      dayPlannerGrid.querySelectorAll('.day-slot').forEach((slot) => {
+        slot.addEventListener('click', () => {
+          if (slot.dataset.occupied === '1') return;
+          openZenEventModal({ time: slot.dataset.time });
+        });
+      });
+      dayPlannerGrid.querySelectorAll('.event-chip').forEach((chip) => {
+        chip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const eventId = chip.dataset.eventId;
+          openZenEventModal({ eventId, time: null });
+        });
+      });
+    }
+
+    function buildTimeSlots() {
+      const slots = [];
+      const dayStartMinutes = (7 * 60) + 30;
+      const dayEndMinutes = 16 * 60;
+      for (let mins = dayStartMinutes; mins <= dayEndMinutes; mins += 30) {
+        slots.push(minutesToTime(mins));
+      }
+      return slots;
+    }
+
+    function timeToMinutes(time) {
+      const [h, m] = time.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(min) {
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function eventEndTime(startTime, duration) {
+      const start = timeToMinutes(startTime);
+      return minutesToTime(start + normalizeDuration(duration));
+    }
+
+    function normalizeDuration(duration) {
+      const parsed = Number(duration);
+      if (Number.isNaN(parsed) || parsed < 30) return 30;
+      return Math.round(parsed / 30) * 30;
+    }
+
+    function calcEventSpanHeight(spanSlots) {
+      const slotHeight = 36;
+      const slotGap = 4;
+      const innerPaddingAllowance = 8;
+      return Math.max(24, (slotHeight * spanSlots) + (slotGap * (spanSlots - 1)) - innerPaddingAllowance);
+    }
+
+    function buildSlotMap(slots, events) {
+      const slotMap = new Map();
+      slots.forEach((t) => slotMap.set(t, []));
+      events.forEach((evt) => {
+        const start = timeToMinutes(evt.time);
+        const duration = Number(evt.duration) || 30;
+        const end = start + duration;
+        for (let t = start; t < end; t += 30) {
+          const key = minutesToTime(t);
+          if (!slotMap.has(key)) continue;
+          slotMap.get(key).push({ event: evt, isStart: t === start });
+        }
+      });
+      return slotMap;
+    }
+
+    function renderProductionPlanner() {
+      const roadmap = state.data.production.roadmap || [];
+      productionRoadmap.innerHTML = roadmap.length
+        ? roadmap.map((r) => `<div class="planner-item"><strong>${r}</strong></div>`).join('')
+        : '<div class="subtle">Add production milestones.</div>';
+      productionNotes.value = state.data.production.notes || '';
+      const builds = state.data.production.builds || [];
+      productionBuilds.innerHTML = builds.length
+        ? builds.map((b) => `<div class="planner-item"><strong>${b}</strong></div>`).join('')
+        : '<div class="subtle">No active builds yet.</div>';
+    }
+
+    function addZenPriority() {
+      const text = priorityInput.value.trim();
+      if (!text) return;
+      if ((state.data.zen.priorities || []).length >= 3) {
+        alert('Daily priorities are limited to 3.');
+        return;
+      }
+      state.data.zen.priorities.unshift(normalizeZenItem({ text }, 'priority'));
+      priorityInput.value = '';
+      saveData();
+      renderZenPlanner();
+    }
+
+    function addZenTodo() {
+      const text = zenTodoInput.value.trim();
+      if (!text) return;
+      state.data.zen.todos.unshift(normalizeZenItem({ text, subtasks: [] }, 'todo'));
+      zenTodoInput.value = '';
+      saveData();
+      renderZenPlanner();
+    }
+
+    function addZenSubtask() {
+      const text = zenSubtaskInput.value.trim();
+      if (!text) return;
+      const todoId = state.data.zen.selectedTodoId;
+      if (!todoId) {
+        alert('Select a task to add a subtask.');
+        return;
+      }
+      const todo = state.data.zen.todos.find(t => t.id === todoId);
+      if (!todo) return;
+      todo.subtasks = todo.subtasks || [];
+      todo.subtasks.push({ id: id(), text, done: false });
+      zenSubtaskInput.value = '';
+      saveData();
+      renderZenPlanner();
+    }
+
+    function addProductionMilestone() {
+      const text = productionInput.value.trim();
+      if (!text) return;
+      state.data.production.roadmap.unshift(text);
+      productionInput.value = '';
+      saveData();
+      renderProductionPlanner();
+    }
+
+    function saveProductionNotes() {
+      state.data.production.notes = productionNotes.value.trim();
+      saveData();
+    }
+
+    function openZenEventModal({ time = null, eventId = null }) {
+      const selectedDate = state.data.zen.selectedDate;
+      state.zenEventEditor.originalDate = selectedDate;
+      state.zenEventEditor.eventId = eventId;
+
+      const existing = eventId ? findZenEvent(selectedDate, eventId) : null;
+      zenEventTitle.textContent = existing ? 'Edit Event' : 'New Event';
+      deleteZenEventBtn.style.display = existing ? 'inline-flex' : 'none';
+
+      zenEventNameInput.value = existing?.title || '';
+      zenEventStatusInput.value = existing?.status || 'Planned';
+      zenEventDateInput.value = selectedDate;
+      zenEventTimeInput.value = existing?.time || time || '09:00';
+      zenEventDurationInput.value = String(normalizeDuration(existing?.duration || 30));
+      zenEventColorInput.value = existing?.color || '#6be7c8';
+      zenEventNotesInput.value = existing?.notes || '';
+
+      zenEventModal.style.display = 'flex';
+      zenEventModal.focus();
+      setTimeout(() => zenEventNameInput.focus(), 0);
+    }
+
+    function closeZenEventModal() {
+      zenEventModal.style.display = 'none';
+      state.zenEventEditor.originalDate = null;
+      state.zenEventEditor.eventId = null;
+    }
+
+    function findZenEvent(dateKey, eventId) {
+      const list = state.data.zen.dayPlanByDate[dateKey] || [];
+      return list.find((evt) => evt.id === eventId) || null;
+    }
+
+    function saveZenEventFromModal() {
+      const title = zenEventNameInput.value.trim();
+      if (!title) {
+        alert('Event name is required.');
+        return;
+      }
+      const dateKey = zenEventDateInput.value || state.data.zen.selectedDate;
+      const time = zenEventTimeInput.value || '09:00';
+      const duration = normalizeDuration(zenEventDurationInput.value);
+      const notes = zenEventNotesInput.value.trim();
+      const color = zenEventColorInput.value || '#6be7c8';
+      const status = zenEventStatusInput.value || 'Planned';
+
+      if (!state.data.zen.dayPlanByDate[dateKey]) {
+        state.data.zen.dayPlanByDate[dateKey] = [];
+      }
+
+      const eventId = state.zenEventEditor.eventId;
+      const originalDate = state.zenEventEditor.originalDate || dateKey;
+      const eventData = {
+        id: eventId || id(),
+        title,
+        time,
+        duration,
+        notes,
+        color,
+        status
+      };
+
+      if (eventId) {
+        const originalList = state.data.zen.dayPlanByDate[originalDate] || [];
+        state.data.zen.dayPlanByDate[originalDate] = originalList.filter((evt) => evt.id !== eventId);
+      }
+      state.data.zen.dayPlanByDate[dateKey].push(eventData);
+      state.data.zen.selectedDate = dateKey;
+      saveData();
+      closeZenEventModal();
+      renderZenPlanner();
+    }
+
+    function deleteZenEventFromModal() {
+      const eventId = state.zenEventEditor.eventId;
+      if (!eventId) return;
+      const dateKey = state.zenEventEditor.originalDate || state.data.zen.selectedDate;
+      const list = state.data.zen.dayPlanByDate[dateKey] || [];
+      state.data.zen.dayPlanByDate[dateKey] = list.filter((evt) => evt.id !== eventId);
+      saveData();
+      closeZenEventModal();
+      renderZenPlanner();
+    }
+
+    function getZenItemsByType(type) {
+      return type === 'priority' ? state.data.zen.priorities : state.data.zen.todos;
+    }
+
+    function openZenTaskModal(type, itemId) {
+      const list = getZenItemsByType(type) || [];
+      const record = list.find((item) => item.id === itemId);
+      if (!record) return;
+      state.zenTaskEditor.type = type;
+      state.zenTaskEditor.id = itemId;
+      zenTaskTitle.textContent = type === 'priority' ? 'Edit Priority' : 'Edit To-Do';
+      zenTaskTypeInput.value = type === 'priority' ? 'Priority' : 'To-Do';
+      zenTaskNameInput.value = record.text || '';
+      zenTaskStatusInput.value = record.status || 'Planned';
+      zenTaskColorInput.value = record.color || (type === 'priority' ? '#6be7c8' : '#92a7ff');
+      zenTaskNotesInput.value = record.notes || '';
+      renderZenTaskSubtasks(record);
+      zenTaskModal.style.display = 'flex';
+      setTimeout(() => zenTaskNameInput.focus(), 0);
+    }
+
+    function closeZenTaskModal() {
+      zenTaskModal.style.display = 'none';
+      state.zenTaskEditor.type = null;
+      state.zenTaskEditor.id = null;
+      zenTaskSubtaskInput.value = '';
+      zenTaskSubtasksList.innerHTML = '';
+    }
+
+    function renderZenTaskSubtasks(record) {
+      const items = record.subtasks || [];
+      zenTaskSubtasksList.innerHTML = items.length
+        ? items.map((sub) => `
+          <div class="planner-item">
+            <div class="planner-item-head">
+              <span>${sub.done ? '[x]' : '[ ]'} ${sub.text}</span>
+              <div class="inline">
+                <button class="btn secondary" data-subtask-toggle="${sub.id}">${sub.done ? 'Undo' : 'Done'}</button>
+                <button class="btn secondary" data-subtask-delete="${sub.id}">Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="subtle">No subtasks yet.</div>';
+
+      zenTaskSubtasksList.querySelectorAll('[data-subtask-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sub = (record.subtasks || []).find((x) => x.id === btn.dataset.subtaskToggle);
+          if (!sub) return;
+          sub.done = !sub.done;
+          renderZenTaskSubtasks(record);
+        });
+      });
+      zenTaskSubtasksList.querySelectorAll('[data-subtask-delete]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          record.subtasks = (record.subtasks || []).filter((x) => x.id !== btn.dataset.subtaskDelete);
+          renderZenTaskSubtasks(record);
+        });
+      });
+    }
+
+    function addSubtaskInZenTaskModal() {
+      const type = state.zenTaskEditor.type;
+      const itemId = state.zenTaskEditor.id;
+      if (!type || !itemId) return;
+      const list = getZenItemsByType(type);
+      const record = list.find((item) => item.id === itemId);
+      if (!record) return;
+      const text = zenTaskSubtaskInput.value.trim();
+      if (!text) return;
+      record.subtasks = record.subtasks || [];
+      record.subtasks.push({ id: id(), text, done: false });
+      zenTaskSubtaskInput.value = '';
+      renderZenTaskSubtasks(record);
+    }
+
+    function saveZenTaskFromModal() {
+      const type = state.zenTaskEditor.type;
+      const itemId = state.zenTaskEditor.id;
+      if (!type || !itemId) return;
+      const list = getZenItemsByType(type);
+      const record = list.find((item) => item.id === itemId);
+      if (!record) return;
+      const name = zenTaskNameInput.value.trim();
+      if (!name) {
+        alert('Name is required.');
+        return;
+      }
+      record.text = name;
+      record.status = zenTaskStatusInput.value || 'Planned';
+      record.color = zenTaskColorInput.value || record.color;
+      record.notes = zenTaskNotesInput.value.trim();
+      saveData();
+      closeZenTaskModal();
+      renderZenPlanner();
+    }
+
+    function deleteZenTaskFromModal() {
+      const type = state.zenTaskEditor.type;
+      const itemId = state.zenTaskEditor.id;
+      if (!type || !itemId) return;
+      const list = getZenItemsByType(type);
+      const idx = list.findIndex((item) => item.id === itemId);
+      if (idx < 0) return;
+      list.splice(idx, 1);
+      if (type === 'todo' && state.data.zen.selectedTodoId === itemId) {
+        state.data.zen.selectedTodoId = null;
+      }
+      saveData();
+      closeZenTaskModal();
+      renderZenPlanner();
+    }
+
+    function selectDay(dateValue) {
+      state.data.zen.selectedDate = dateValue;
+      saveData();
+      renderZenPlanner();
+    }
+
+    function renderMetrics() {
+      const pipelineItems = getPipelineItems();
+      const pipeline = pipelineItems.reduce((sum, p) => sum + Number(p.value || 0), 0);
+      pipelineValue.textContent = formatCurrency(pipeline);
+
+      const metrics = [
+        { label: 'Live Pipeline', value: pipelineItems.length, tone: 'accent' },
+        { label: 'Active Projects', value: state.data.projects.length, tone: 'accent-2' },
+        { label: 'Unpaid Invoices', value: state.data.invoices.filter(i => i.status !== 'Paid').length, tone: 'danger' },
+        { label: 'Tasks Due This Week', value: state.data.tasks.filter(t => t.status !== 'Done').length, tone: 'accent-3' }
+      ];
+
+      metricsEl.innerHTML = metrics.map((m) => `
+        <div class="metric">
+          <span>${m.label}</span>
+          <strong>${m.value}</strong>
+          <div class="subtle" style="color: var(--${m.tone});">Updated just now</div>
+        </div>
+      `).join('');
+    }
+
+    function renderFilters() {
+      filterBar.innerHTML = '';
+      if (state.entity === 'dashboard') {
+        const pipeline = getPipelineItems();
+        filterBar.innerHTML = `
+          <div class="filter-group">
+            Pipeline Live: <strong>${pipeline.length}</strong>
+          </div>
+        `;
+        return;
+      }
+
+      const archiveGroup = document.createElement('div');
+      archiveGroup.className = 'filter-group';
+      archiveGroup.innerHTML = `
+        <span>Archived</span>
+        <div class="filter-pills">
+          <button class="pill-btn ${state.filters.showArchived ? 'active' : ''}" data-archived="true">Show</button>
+          <button class="pill-btn ${!state.filters.showArchived ? 'active' : ''}" data-archived="false">Hide</button>
+        </div>
+      `;
+      archiveGroup.querySelectorAll('[data-archived]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filters.showArchived = btn.dataset.archived === 'true';
+          render();
+        });
+      });
+      filterBar.appendChild(archiveGroup);
+
+      if (state.entity === 'leads') {
+        filterBar.appendChild(buildLeadStateFilter());
+        filterBar.appendChild(buildCompanyFilter());
+        filterBar.appendChild(buildContactFilter());
+      }
+
+      if (state.entity === 'opportunities') {
+        filterBar.appendChild(buildStageFilter());
+        filterBar.appendChild(buildCompanyFilter());
+        filterBar.appendChild(buildContactFilter());
+      }
+    }
+
+    function buildLeadStateFilter() {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'filter-group';
+      const pills = ['All', 'Live', 'Dead'];
+      wrapper.innerHTML = `
+        <span>Lead State</span>
+        <div class="filter-pills">
+          ${pills.map((p) => `<button class="pill-btn ${state.filters.leadState === p ? 'active' : ''}" data-lead-state="${p}">${p}</button>`).join('')}
+        </div>
+      `;
+      wrapper.querySelectorAll('[data-lead-state]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filters.leadState = btn.dataset.leadState;
+          render();
+        });
+      });
+      return wrapper;
+    }
+
+    function buildStageFilter() {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'filter-group';
+      const stages = ['All', 'Discovery', 'Proposal', 'Negotiation', 'Commit', 'Won', 'Lost'];
+      wrapper.innerHTML = `
+        <span>Stage</span>
+        <div class="filter-pills">
+          ${stages.map((p) => `<button class="pill-btn ${state.filters.stage === p ? 'active' : ''}" data-stage="${p}">${p}</button>`).join('')}
+        </div>
+      `;
+      wrapper.querySelectorAll('[data-stage]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filters.stage = btn.dataset.stage;
+          render();
+        });
+      });
+      return wrapper;
+    }
+
+    function buildCompanyFilter() {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'filter-group';
+      const source = state.entity === 'opportunities' ? (state.data.opportunities || []) : (state.data.leads || []);
+      const companies = ['All', ...uniqueList(source.map(l => l.company)).filter(Boolean)];
+      wrapper.innerHTML = `
+        <span>Company</span>
+        <select data-company></select>
+      `;
+      const select = wrapper.querySelector('select');
+      companies.forEach((company) => {
+        const option = document.createElement('option');
+        option.value = company;
+        option.textContent = company;
+        select.appendChild(option);
+      });
+      select.value = state.filters.company;
+      select.addEventListener('change', () => {
+        state.filters.company = select.value;
+        render();
+      });
+      return wrapper;
+    }
+
+    function buildContactFilter() {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'filter-group';
+      const contacts = ['All', ...state.data.contacts.map(c => c.name)];
+      wrapper.innerHTML = `
+        <span>Contact</span>
+        <select data-contact></select>
+      `;
+      const select = wrapper.querySelector('select');
+      contacts.forEach((name) => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        select.appendChild(option);
+      });
+      select.value = state.filters.contact;
+      select.addEventListener('change', () => {
+        state.filters.contact = select.value;
+        render();
+      });
+      return wrapper;
+    }
+
+    function uniqueList(list) {
+      return Array.from(new Set(list)).filter(Boolean);
+    }
+
+    function applyFilters(entityKey, rows) {
+      const baseRows = state.filters.showArchived
+        ? rows
+        : rows.filter((row) => !row.archived);
+      if (entityKey === 'leads') {
+        return baseRows.filter((row) => {
+          const leadStateMatch = state.filters.leadState === 'All' || row.leadState === state.filters.leadState;
+          const companyMatch = state.filters.company === 'All' || row.company === state.filters.company;
+          const contactName = getRelationName('contacts', row.contact);
+          const contactMatch = state.filters.contact === 'All' || contactName === state.filters.contact;
+          return leadStateMatch && companyMatch && contactMatch;
+        });
+      }
+      if (entityKey === 'opportunities') {
+        return baseRows.filter((row) => {
+          const stageMatch = state.filters.stage === 'All' || row.stage === state.filters.stage;
+          const companyMatch = state.filters.company === 'All' || row.company === state.filters.company;
+          const contactName = getRelationName('contacts', row.contact);
+          const contactMatch = state.filters.contact === 'All' || contactName === state.filters.contact;
+          return stageMatch && companyMatch && contactMatch;
+        });
+      }
+      return baseRows;
+    }
+
+    function getPipelineItems() {
+      const opportunities = (state.data.opportunities || [])
+        .filter(o => !['Won', 'Lost'].includes(o.stage))
+        .map(o => ({ ...o, sourceType: 'opportunity', sourceId: o.id }));
+      const contactQuotes = (state.data.contacts || [])
+        .filter(c => Number(c.quoteValue || 0) > 0 && ['Quoted', 'Negotiation', 'Approved'].includes(c.quoteStage))
+        .map((c) => ({
+          id: `contact-${c.id}`,
+          sourceType: 'contact',
+          sourceId: c.id,
+          name: `${c.name} Quote`,
+          company: c.company,
+          value: c.quoteValue,
+          stage: c.quoteStage
+        }));
+      return [...opportunities.map(o => ({ ...o, id: `opp-${o.id}` })), ...contactQuotes];
+    }
+
+    function renderTable(entityKey) {
+      const entity = ENTITIES[entityKey];
+      if (!entity || !entity.fields) return;
+
+      let rows = state.data[entityKey] || [];
+      rows = applyFilters(entityKey, rows);
+      const fields = entity.fields;
+
+      tableHead.innerHTML = `<tr>${fields.map(f => `<th>${f.label}</th>`).join('')}</tr>`;
+      tableBody.innerHTML = rows.map((row) => {
+        const cells = fields.map((f) => {
+          const value = formatFieldValue(f, row);
+          if (f.key === 'status' || f.key === 'stage' || f.key === 'phase') {
+            return `<td><span class="status"><span class="dot"></span>${value}</span></td>`;
+          }
+          if (f.key === 'value' || f.key === 'budget' || f.key === 'amount') {
+            return `<td>${formatCurrency(value)}</td>`;
+          }
+          return `<td>${value}</td>`;
+        }).join('');
+
+        const selectedClass = state.selected && state.selected.id === row.id ? 'row-selected' : '';
+        return `<tr data-id="${row.id}" class="${selectedClass}">${cells}</tr>`;
+      }).join('');
+
+      tableBody.querySelectorAll('tr').forEach((row) => {
+        row.addEventListener('click', () => {
+          const record = rows.find(r => r.id === row.dataset.id);
+          state.selected = record;
+          renderDetail(record);
+          renderTable(entityKey);
+        });
+      });
+    }
+
+    function renderPipelineTable() {
+      const rows = getPipelineItems();
+      tableHead.innerHTML = `
+        <tr>
+          <th>Type</th>
+          <th>Name</th>
+          <th>Company</th>
+          <th>Stage</th>
+          <th>Value</th>
+          <th>Owner</th>
+        </tr>
+      `;
+      tableBody.innerHTML = rows.map((row) => {
+        const type = row.id.startsWith('opp-') ? 'Opportunity' : 'Quote';
+        const owner = row.owner || '-';
+        const value = formatCurrency(row.value || 0);
+        return `
+          <tr data-source-type="${row.sourceType}" data-source-id="${row.sourceId}">
+            <td>${type}</td>
+            <td class="clickable">${row.name || '-'}</td>
+            <td>${row.company || '-'}</td>
+            <td><span class="status"><span class="dot"></span>${row.stage || '-'}</span></td>
+            <td>${value}</td>
+            <td>${owner}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tableBody.querySelectorAll('tr').forEach((row) => {
+        row.addEventListener('click', () => {
+          const sourceType = row.dataset.sourceType;
+          const sourceId = row.dataset.sourceId;
+          if (!sourceType || !sourceId) return;
+          if (sourceType === 'opportunity') {
+            const record = (state.data.opportunities || []).find(o => o.id === sourceId);
+            if (!record) return;
+            state.entity = 'opportunities';
+            state.selected = record;
+            buildNav();
+            render();
+            openEditModal();
+          }
+          if (sourceType === 'contact') {
+            const record = (state.data.contacts || []).find(c => c.id === sourceId);
+            if (!record) return;
+            state.entity = 'contacts';
+            state.selected = record;
+            buildNav();
+            render();
+            openEditModal();
+          }
+        });
+      });
+    }
+
+    function renderDetail(record) {
+      if (!record) {
+        detailSummary.innerHTML = `
+          <div class="panel-header" style="margin-bottom: 6px;">
+            <h3>Focus Record</h3>
+            <button class="btn secondary" id="editRecordBtn" disabled>Edit</button>
+          </div>
+          <div class="subtle">Select a row to view details.</div>
+        `;
+        notesList.innerHTML = '';
+        nextAction.textContent = '-';
+        ownerName.textContent = '-';
+        priorityLevel.textContent = '-';
+        renderHealthBars(null);
+        renderActivity(null);
+        renderContactRollup(null);
+        renderOpportunityWorkbench(null);
+        return;
+      }
+
+      const entity = ENTITIES[state.entity];
+      const entries = (entity?.fields || []).map((field) => {
+        const value = formatFieldValue(field, record);
+        return `<div class="detail-row"><span>${field.label}</span><strong>${value || '-'}</strong></div>`;
+      }).join('');
+
+      const leadActions = state.entity === 'leads'
+        ? `<div class="detail-actions">
+            <button class="btn" id="convertLeadBtn">Convert to Contact</button>
+            <button class="btn secondary" id="createOppBtn">Create Opportunity</button>
+          </div>`
+        : '';
+      const opportunityContactActions = state.entity === 'opportunities'
+        ? `<div class="detail-actions">
+            <button class="btn secondary" id="openOppContactBtn">Open Contact</button>
+            <button class="btn secondary" id="addOppContactBtn">Add & Link Contact</button>
+          </div>`
+        : '';
+      const recordActions = `
+        <div class="detail-actions">
+          <button class="btn secondary" id="archiveRecordBtn">${record.archived ? 'Unarchive' : 'Archive'}</button>
+          <button class="btn danger" id="deleteRecordBtn">Delete</button>
+        </div>
+      `;
+
+      detailSummary.innerHTML = `
+        <div class="panel-header" style="margin-bottom: 6px;">
+          <h3>${record.name || record.title || record.subject || record.number || 'Record'}</h3>
+          <button class="btn secondary" id="editRecordBtn">Edit</button>
+        </div>
+        ${entries}
+        ${leadActions}
+        ${opportunityContactActions}
+        ${recordActions}
+      `;
+      const editBtn = detailSummary.querySelector('#editRecordBtn');
+      if (editBtn) editBtn.addEventListener('click', openEditModal);
+      const convertBtn = detailSummary.querySelector('#convertLeadBtn');
+      if (convertBtn) convertBtn.addEventListener('click', () => convertLeadToContact(record));
+      const createOppBtn = detailSummary.querySelector('#createOppBtn');
+      if (createOppBtn) createOppBtn.addEventListener('click', () => createOpportunityFromLead(record));
+      const openOppContactBtn = detailSummary.querySelector('#openOppContactBtn');
+      if (openOppContactBtn) openOppContactBtn.addEventListener('click', () => openContactRecord(record.contact));
+      const addOppContactBtn = detailSummary.querySelector('#addOppContactBtn');
+      if (addOppContactBtn) addOppContactBtn.addEventListener('click', () => quickCreateContactForOpportunity(record));
+      const archiveBtn = detailSummary.querySelector('#archiveRecordBtn');
+      if (archiveBtn) archiveBtn.addEventListener('click', () => toggleArchiveRecord(record));
+      const deleteBtn = detailSummary.querySelector('#deleteRecordBtn');
+      if (deleteBtn) deleteBtn.addEventListener('click', () => deleteRecord(record));
+
+      renderRecordNotes(record);
+
+      nextAction.textContent = record.due || record.deadline || 'Review account plan';
+      ownerName.textContent = record.owner || record.accountLead || record.manager || 'Unassigned';
+      priorityLevel.textContent = record.priority || record.status || record.stage || 'Standard';
+      renderHealthBars(record);
+      renderActivity(record);
+      renderContactRollup(record);
+      renderOpportunityWorkbench(record);
+    }
+
+    function renderRecordNotes(record) {
+      if (!record) {
+        notesList.innerHTML = '<div class="subtle">Select a record to view notes.</div>';
+        return;
+      }
+      const entityKey = state.entity;
+      const byEntity = state.data.recordNotes[entityKey] || {};
+      const notes = byEntity[record.id] || [];
+      notesList.innerHTML = notes.length
+        ? notes.map((note) => `<div class="note"><strong>${note.date}</strong><br>${note.text}</div>`).join('')
+        : '<div class="subtle">No notes yet. Capture context and next steps.</div>';
+    }
+
+    function renderHealthBars(record) {
+      const base = record ? 60 : 35;
+      const engagement = Math.min(95, base + (record?.interests ? 20 : 0) + (record?.status === 'Active' ? 10 : 0));
+      const delivery = Math.min(95, base + (record?.phase === 'Execution' ? 15 : 0) + (record?.stage === 'Negotiation' ? 10 : 0));
+      const financials = Math.min(95, base + (record?.amount ? 10 : 0) + (record?.value ? 15 : 0));
+
+      if (healthEngagement) healthEngagement.style.width = `${engagement}%`;
+      if (healthDelivery) healthDelivery.style.width = `${delivery}%`;
+      if (healthFinancials) healthFinancials.style.width = `${financials}%`;
+    }
+
+    function renderActivity(record) {
+      if (!activityList) return;
+      if (!record) {
+        activityList.innerHTML = '<div class="subtle">Activity appears when a record is selected.</div>';
+        return;
+      }
+      const activity = [
+        { title: 'Client touchpoint logged', detail: 'Follow-up email drafted for next milestone.' },
+        { title: 'Task updated', detail: 'Dependencies aligned with delivery schedule.' },
+        { title: 'Proposal status check', detail: 'Awaiting review by procurement.' }
+      ];
+      activityList.innerHTML = activity.map((item) => `
+        <div class="activity-item">
+          <strong>${item.title}</strong>
+          <div>${item.detail}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderContactRollup(record) {
+      if (!contactRollup || state.entity !== 'contacts') return;
+      if (!record) {
+        contactOppList.innerHTML = '<div class="subtle">Select a contact.</div>';
+        contactVisitList.innerHTML = '<div class="subtle">Select a contact.</div>';
+        contactOrderList.innerHTML = '<div class="subtle">Select a contact.</div>';
+        return;
+      }
+      const opps = (state.data.opportunities || []).filter(o => o.contact === record.id || o.company === record.company);
+      const visits = (state.data.visits || []).filter(v => v.contactId === record.id || v.company === record.company);
+      const orders = (state.data.orders || []).filter(o => o.contactId === record.id || o.company === record.company);
+
+      contactOppList.innerHTML = opps.length
+        ? opps.map((o) => `<div class="list-item"><strong>${o.name}</strong><div>${o.stage} • ${formatCurrency(o.value)}</div></div>`).join('')
+        : '<div class="subtle">No opportunities yet.</div>';
+      contactVisitList.innerHTML = visits.length
+        ? visits.map((v) => `<div class="list-item"><strong>${v.date}</strong><div>${v.notes}</div></div>`).join('')
+        : '<div class="subtle">No visits yet.</div>';
+      contactOrderList.innerHTML = orders.length
+        ? orders.map((o) => `<div class="list-item"><strong>${formatCurrency(o.value)}</strong><div>${o.status} • ${o.date}</div></div>`).join('')
+        : '<div class="subtle">No orders yet.</div>';
+    }
+
+    function renderOpportunityWorkbench(record) {
+      if (!opportunityWorkbench || state.entity !== 'opportunities') return;
+      if (!record) {
+        oppTodoList.innerHTML = '<div class="subtle">Select an opportunity.</div>';
+        oppFileList.innerHTML = '<div class="subtle">Select an opportunity.</div>';
+        oppDetailNotes.value = '';
+        return;
+      }
+
+      const todos = state.data.opportunityTodos[record.id] || [];
+      oppTodoList.innerHTML = todos.length
+        ? todos.map((t, idx) => `<div class="list-item"><strong>${t.done ? 'Done' : 'Open'}</strong><div>${t.text}</div></div>`).join('')
+        : '<div class="subtle">No tasks yet.</div>';
+
+      const files = state.data.opportunityFiles[record.id] || [];
+      oppFileList.innerHTML = files.length
+        ? files.map((f) => `<div class="list-item"><strong>${f.name}</strong><div>${f.date}</div></div>`).join('')
+        : '<div class="subtle">No files attached.</div>';
+
+      oppDetailNotes.value = record.description || '';
+    }
+
+    function toTitle(text) {
+      return text.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
+    }
+
+    function openModal(entityKey = null) {
+      state.editingId = null;
+      modalEntityRow.style.display = 'grid';
+      buildEntitySelect();
+      state.modalEntity = entityKey || (state.entity === 'dashboard' ? 'leads' : state.entity);
+      modalEntitySelect.value = state.modalEntity;
+      buildModalFields(state.modalEntity);
+      recordModal.style.display = 'flex';
+      recordModal.focus();
+      focusFirstModalInput();
+    }
+
+    function openEditModal() {
+      if (!state.selected) return;
+      state.modalEntity = state.entity === 'dashboard' ? 'leads' : state.entity;
+      const entity = ENTITIES[state.modalEntity];
+      if (!entity || !entity.fields) return;
+
+      modalEntityRow.style.display = 'none';
+      modalTitle.textContent = `Edit ${entity.label.slice(0, -1) || 'Record'}`;
+      modalSubtitle.textContent = `Update this ${entity.label.toLowerCase()} entry`;
+      state.editingId = state.selected.id;
+      buildModalFields(state.modalEntity, state.selected);
+
+      recordModal.style.display = 'flex';
+      recordModal.focus();
+      focusFirstModalInput();
+    }
+
+    function buildEntitySelect() {
+      modalEntitySelect.innerHTML = '';
+      Object.entries(ENTITIES)
+        .filter(([key, entity]) => entity.fields)
+        .forEach(([key, entity]) => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = entity.label;
+          modalEntitySelect.appendChild(opt);
+        });
+    }
+
+    function buildModalFields(entityKey, record = null) {
+      const entity = ENTITIES[entityKey];
+      if (!entity || !entity.fields) return;
+      modalTitle.textContent = record
+        ? `Edit ${entity.label.slice(0, -1) || 'Record'}`
+        : `New ${entity.label.slice(0, -1) || 'Record'}`;
+      modalSubtitle.textContent = record
+        ? `Update this ${entity.label.toLowerCase()} entry`
+        : `Add a ${entity.label.toLowerCase()} entry to the CRM`;
+      modalFields.innerHTML = '';
+
+      entity.fields.forEach((field) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'form-row';
+        wrapper.innerHTML = `<label>${field.label}</label>`;
+
+        let input;
+        if (field.type === 'relation') {
+          input = document.createElement('select');
+          const list = state.data[field.relation] || [];
+          const empty = document.createElement('option');
+          empty.value = '';
+          empty.textContent = `Select ${ENTITIES[field.relation].label.slice(0, -1)}`;
+          input.appendChild(empty);
+          list.forEach((item) => {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = item.name || item.title || item.subject || 'Record';
+            input.appendChild(opt);
+          });
+        } else if (field.type === 'select') {
+          input = document.createElement('select');
+          field.options.forEach((option) => {
+            const opt = document.createElement('option');
+            opt.value = option;
+            opt.textContent = option;
+            input.appendChild(opt);
+          });
+        } else if (field.key === 'summary') {
+          input = document.createElement('textarea');
+        } else {
+          input = document.createElement('input');
+          input.type = field.type || 'text';
+          if (field.type === 'date') {
+            input.placeholder = 'YYYY-MM-DD';
+            input.addEventListener('focus', () => {
+              if (typeof input.showPicker === 'function') {
+                input.showPicker();
+              }
+            });
+          }
+        }
+        input.dataset.field = field.key;
+        const defaultOwnerValue = ['owner', 'accountLead', 'manager', 'author'].includes(field.key)
+          ? getSettings().ownerName
+          : '';
+        input.value = record ? (record[field.key] ?? '') : (defaultOwnerValue || '');
+        wrapper.appendChild(input);
+
+        if (entityKey === 'opportunities' && field.type === 'relation' && field.relation === 'contacts') {
+          const relationActions = document.createElement('div');
+          relationActions.className = 'relation-actions';
+          relationActions.innerHTML = `
+            <button type="button" class="btn secondary" data-open-linked-contact>Open Contact</button>
+            <button type="button" class="btn secondary" data-toggle-create-contact>Add New Contact</button>
+          `;
+          wrapper.appendChild(relationActions);
+
+          const createBox = document.createElement('div');
+          createBox.className = 'relation-create';
+          createBox.style.display = 'none';
+          createBox.innerHTML = `
+            <input type="text" data-new-contact-name placeholder="Contact name" />
+            <input type="email" data-new-contact-email placeholder="Email (optional)" />
+            <input type="text" data-new-contact-role placeholder="Role (optional)" />
+            <div class="inline">
+              <button type="button" class="btn secondary" data-create-contact-save>Create & Link</button>
+              <button type="button" class="btn secondary" data-create-contact-cancel>Cancel</button>
+            </div>
+          `;
+          wrapper.appendChild(createBox);
+
+          const openBtn = relationActions.querySelector('[data-open-linked-contact]');
+          const toggleBtn = relationActions.querySelector('[data-toggle-create-contact]');
+          const saveCreateBtn = createBox.querySelector('[data-create-contact-save]');
+          const cancelCreateBtn = createBox.querySelector('[data-create-contact-cancel]');
+          const nameInput = createBox.querySelector('[data-new-contact-name]');
+          const emailInput = createBox.querySelector('[data-new-contact-email]');
+          const roleInput = createBox.querySelector('[data-new-contact-role]');
+
+          openBtn.addEventListener('click', () => openContactRecord(input.value));
+          toggleBtn.addEventListener('click', () => {
+            createBox.style.display = createBox.style.display === 'none' ? 'grid' : 'none';
+            if (createBox.style.display === 'grid') {
+              nameInput.focus();
+            }
+          });
+          cancelCreateBtn.addEventListener('click', () => {
+            createBox.style.display = 'none';
+            nameInput.value = '';
+            emailInput.value = '';
+            roleInput.value = '';
+          });
+          saveCreateBtn.addEventListener('click', () => {
+            const name = nameInput.value.trim();
+            if (!name) {
+              alert('Contact name is required.');
+              return;
+            }
+            const companyInput = modalFields.querySelector('[data-field="company"]');
+            const contact = createContactRecord({
+              name,
+              email: emailInput.value.trim(),
+              role: roleInput.value.trim(),
+              company: companyInput ? companyInput.value.trim() : ''
+            });
+            const opt = document.createElement('option');
+            opt.value = contact.id;
+            opt.textContent = contact.name;
+            input.appendChild(opt);
+            input.value = contact.id;
+            saveData();
+            createBox.style.display = 'none';
+            nameInput.value = '';
+            emailInput.value = '';
+            roleInput.value = '';
+          });
+        }
+
+        modalFields.appendChild(wrapper);
+      });
+    }
+
+    function focusFirstModalInput() {
+      const firstInput = modalFields.querySelector('input, select, textarea');
+      if (firstInput) {
+        setTimeout(() => firstInput.focus(), 0);
+      }
+    }
+
+    function closeModalView() {
+      recordModal.style.display = 'none';
+      state.editingId = null;
+    }
+
+    function saveModalRecord() {
+      const entityKey = state.modalEntity || (state.entity === 'dashboard' ? 'leads' : state.entity);
+      const entity = ENTITIES[entityKey];
+      if (!entity || !entity.fields) return;
+      const existing = state.editingId
+        ? (state.data[entityKey] || []).find((row) => row.id === state.editingId)
+        : null;
+      const record = existing ? { ...existing } : { id: id() };
+      record.id = state.editingId || record.id || id();
+
+      modalFields.querySelectorAll('[data-field]').forEach((input) => {
+        record[input.dataset.field] = input.value || '';
+      });
+
+      if (entityKey === 'opportunities' && !record.contact && !record.lead) {
+        alert('Opportunities must be linked to a contact or a lead.');
+        return;
+      }
+      if (entityKey === 'leads' && !record.leadState) record.leadState = 'Live';
+      if (entityKey === 'contacts' && !record.quoteStage) record.quoteStage = 'None';
+
+      if (!Array.isArray(state.data[entityKey])) state.data[entityKey] = [];
+      if (state.editingId) {
+        const idx = state.data[entityKey].findIndex((row) => row.id === state.editingId);
+        if (idx >= 0) {
+          state.data[entityKey][idx] = record;
+        } else {
+          state.data[entityKey].unshift(record);
+        }
+      } else {
+        state.data[entityKey].unshift(record);
+      }
+      saveData();
+      closeModalView();
+      searchInput.value = '';
+      if (state.entity === 'dashboard') {
+        state.entity = entityKey;
+        buildNav();
+      }
+      render();
+    }
+
+    function addOpportunityTodo() {
+      if (state.entity !== 'opportunities' || !state.selected) return;
+      const text = oppTodoInput.value.trim();
+      if (!text) return;
+      const todos = state.data.opportunityTodos[state.selected.id] || [];
+      todos.unshift({ text, done: false });
+      state.data.opportunityTodos[state.selected.id] = todos;
+      oppTodoInput.value = '';
+      saveData();
+      renderOpportunityWorkbench(state.selected);
+    }
+
+    function addOpportunityFile() {
+      if (state.entity !== 'opportunities' || !state.selected) return;
+      const file = oppFileInput.files && oppFileInput.files[0];
+      if (!file) return;
+      const files = state.data.opportunityFiles[state.selected.id] || [];
+      files.unshift({ name: file.name, date: new Date().toLocaleDateString() });
+      state.data.opportunityFiles[state.selected.id] = files;
+      oppFileInput.value = '';
+      saveData();
+      renderOpportunityWorkbench(state.selected);
+    }
+
+    function saveOpportunityDetails() {
+      if (state.entity !== 'opportunities' || !state.selected) return;
+      const entityKey = 'opportunities';
+      const idx = state.data[entityKey].findIndex(o => o.id === state.selected.id);
+      if (idx >= 0) {
+        state.data[entityKey][idx].description = oppDetailNotes.value.trim();
+        state.selected = state.data[entityKey][idx];
+        saveData();
+        renderDetail(state.selected);
+      }
+    }
+
+    function toggleArchiveRecord(record) {
+      if (!record || state.entity === 'dashboard') return;
+      const entityKey = state.entity;
+      const idx = state.data[entityKey].findIndex(r => r.id === record.id);
+      if (idx < 0) return;
+      state.data[entityKey][idx].archived = !state.data[entityKey][idx].archived;
+      state.selected = state.data[entityKey][idx];
+      saveData();
+      render();
+    }
+
+    function deleteRecord(record) {
+      if (!record || state.entity === 'dashboard') return;
+      const entityKey = state.entity;
+      const ok = confirm(`Delete this ${ENTITIES[entityKey].label.slice(0, -1)} permanently?`);
+      if (!ok) return;
+      state.data[entityKey] = (state.data[entityKey] || []).filter(r => r.id !== record.id);
+      if (state.data.recordNotes && state.data.recordNotes[entityKey]) {
+        delete state.data.recordNotes[entityKey][record.id];
+      }
+      saveData();
+      state.selected = null;
+      render();
+    }
+
+    function convertLeadToContact(lead) {
+      if (!lead) return;
+      const newContact = {
+        id: id(),
+        name: lead.name || 'New Contact',
+        company: lead.company || '',
+        role: 'Decision Maker',
+        email: lead.email || '',
+        phone: '',
+        interests: '',
+        quoteValue: 0,
+        quoteStage: 'None'
+      };
+      state.data.contacts.unshift(newContact);
+      lead.leadState = 'Dead';
+      lead.status = lead.status === 'Won' ? 'Won' : 'Contacted';
+      lead.contact = newContact.id;
+      saveData();
+      state.entity = 'contacts';
+      state.selected = newContact;
+      buildNav();
+      render();
+    }
+
+    function createOpportunityFromLead(lead) {
+      if (!lead) return;
+      const opp = {
+        id: id(),
+        name: lead.name ? `${lead.name} Opportunity` : 'New Opportunity',
+        company: lead.company || '',
+        contact: lead.contact || '',
+        lead: lead.id,
+        stage: 'Discovery',
+        value: lead.value || 0,
+        owner: lead.owner || '',
+        closeDate: ''
+      };
+      state.data.opportunities.unshift(opp);
+      saveData();
+      state.entity = 'opportunities';
+      state.selected = opp;
+      buildNav();
+      render();
+    }
+
+    function createContactRecord(payload = {}) {
+      const newContact = {
+        id: id(),
+        name: payload.name || 'New Contact',
+        client: payload.client || '',
+        company: payload.company || '',
+        role: payload.role || '',
+        email: payload.email || '',
+        phone: payload.phone || '',
+        interests: payload.interests || '',
+        quoteValue: Number(payload.quoteValue || 0),
+        quoteStage: payload.quoteStage || 'None'
+      };
+      state.data.contacts.unshift(newContact);
+      return newContact;
+    }
+
+    function openContactRecord(contactId) {
+      if (!contactId) {
+        alert('No contact linked yet.');
+        return;
+      }
+      const record = (state.data.contacts || []).find((c) => c.id === contactId);
+      if (!record) {
+        alert('Linked contact could not be found.');
+        return;
+      }
+      closeModalView();
+      state.entity = 'contacts';
+      state.selected = record;
+      buildNav();
+      render();
+      openEditModal();
+    }
+
+    function quickCreateContactForOpportunity(opportunity) {
+      if (!opportunity) return;
+      const name = prompt('New contact name:');
+      if (!name || !name.trim()) return;
+      const email = prompt('Email (optional):', '') || '';
+      const role = prompt('Role (optional):', '') || '';
+      const contact = createContactRecord({
+        name: name.trim(),
+        email: email.trim(),
+        role: role.trim(),
+        company: opportunity.company || ''
+      });
+      opportunity.contact = contact.id;
+      saveData();
+      render();
+    }
+
+    function addRecordNote() {
+      if (!state.selected || state.entity === 'dashboard') return;
+      const text = newNoteText.value.trim();
+      if (!text) return;
+
+      const entityKey = state.entity;
+      if (!state.data.recordNotes[entityKey]) state.data.recordNotes[entityKey] = {};
+      const notes = state.data.recordNotes[entityKey][state.selected.id] || [];
+      notes.unshift({ text, date: new Date().toLocaleDateString() });
+      state.data.recordNotes[entityKey][state.selected.id] = notes;
+      newNoteText.value = '';
+      saveData();
+      renderRecordNotes(state.selected);
+    }
+
+    function persistEmailSettings() {
+      state.data.ui.email.connected = !!state.emailConnected;
+      state.data.ui.email.provider = state.emailProvider || 'mail';
+      saveData();
+    }
+
+    function syncEmailUi() {
+      const setButtonText = (text) => {
+        if (emailSyncBtn) emailSyncBtn.textContent = text;
+        if (topEmailSyncBtn) topEmailSyncBtn.textContent = text;
+        if (focusEmailSyncBtn) focusEmailSyncBtn.textContent = text;
+        if (settingsConnectEmailBtn) settingsConnectEmailBtn.textContent = text;
+      };
+      if (!state.emailConnected) {
+        syncStatus.textContent = 'Email: Not connected';
+        if (settingsProviderStatus) settingsProviderStatus.textContent = 'Not connected';
+        setButtonText('Connect Email');
+        return;
+      }
+      const providerLabel = state.emailProvider === 'outlook' ? 'Outlook' : 'macOS Mail';
+      syncStatus.textContent = `Email: ${providerLabel} connected`;
+      if (settingsProviderStatus) settingsProviderStatus.textContent = `${providerLabel} connected`;
+      setButtonText('Disconnect Email');
+    }
+
+    function openEmailProviderModal() {
+      if (!emailProviderModal) return;
+      emailProviderModal.style.display = 'flex';
+      emailProviderModal.focus();
+    }
+
+    function closeEmailProviderModal() {
+      if (!emailProviderModal) return;
+      emailProviderModal.style.display = 'none';
+    }
+
+    function connectEmailProvider(provider) {
+      state.emailProvider = provider;
+      state.emailConnected = true;
+      persistEmailSettings();
+      syncEmailUi();
+      closeEmailProviderModal();
+    }
+
+    function toggleEmailConnection() {
+      if (state.emailConnected) {
+        state.emailConnected = false;
+        persistEmailSettings();
+        syncEmailUi();
+        return;
+      }
+      openEmailProviderModal();
+    }
+
+    function renderTemplateText(templateText, context) {
+      return String(templateText || '').replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_match, key) => {
+        return context[key] ?? '';
+      });
+    }
+
+    function resolveEmailContext(record, entityKey) {
+      if (!record) return null;
+      const settings = getSettings();
+      const senderName = getSenderName(settings);
+      const senderEmail = getSenderEmail(settings);
+
+      const linkedContact = record.contact
+        ? (state.data.contacts || []).find((contact) => contact.id === record.contact)
+        : null;
+      const linkedLead = record.lead
+        ? (state.data.leads || []).find((lead) => lead.id === record.lead)
+        : null;
+
+      const toEmail = record.email || linkedContact?.email || linkedLead?.email || '';
+      const targetName = linkedContact?.name || linkedLead?.name || record.name || record.title || record.subject || '';
+      const recordName = record.name || record.title || record.subject || record.number || 'Current item';
+      const company = record.company
+        || linkedContact?.company
+        || linkedLead?.company
+        || getRelationName('clients', record.client)
+        || record.client
+        || '';
+      const stage = record.stage || record.status || record.phase || '';
+      const value = formatCurrency(record.value || record.quoteValue || record.amount || record.budget || 0);
+      const timeline = record.timeline || '';
+      const notes = record.description || record.summary || '';
+
+      return {
+        entityKey,
+        recordId: record.id,
+        toEmail,
+        targetName,
+        targetEmail: toEmail,
+        recordName,
+        company,
+        stage,
+        value,
+        timeline,
+        notes,
+        date: new Date().toLocaleDateString(),
+        ownerName: settings.ownerName || senderName,
+        ownerEmail: settings.ownerEmail || senderEmail,
+        businessName: settings.businessName || 'Strata Engineering',
+        senderName,
+        senderEmail
+      };
+    }
+
+    function applyComposeTemplate(templateId) {
+      const template = getEmailTemplate(templateId);
+      if (!template || !state.emailComposeContext) return;
+      state.activeComposeTemplateId = template.id;
+      if (emailComposeTemplateSelect) emailComposeTemplateSelect.value = template.id;
+      emailComposeSubjectInput.value = renderTemplateText(template.subject, state.emailComposeContext);
+      emailComposeBodyInput.value = renderTemplateText(template.body, state.emailComposeContext);
+    }
+
+    function openEmailComposeModal(context) {
+      if (!emailComposeModal) return;
+      setEmailComposeFocusMode(false);
+      state.emailComposeContext = context;
+      const settings = getSettings();
+      const templates = getEmailTemplates();
+      const defaultTemplateId = settings.defaultTemplateId || templates[0]?.id;
+
+      emailComposeToInput.value = context.toEmail || '';
+      emailComposeCcInput.value = settings.autoCcOwner ? (settings.ownerEmail || settings.senderEmail || '') : '';
+      emailComposeFromInput.value = context.senderEmail
+        ? `${context.senderName} <${context.senderEmail}>`
+        : context.senderName;
+      populateTemplateSelect(emailComposeTemplateSelect, templates, defaultTemplateId);
+      applyComposeTemplate(emailComposeTemplateSelect.value || defaultTemplateId);
+
+      emailComposeModal.style.display = 'flex';
+      emailComposeModal.focus();
+      setTimeout(() => emailComposeToInput.focus(), 0);
+    }
+
+    function closeEmailComposeModal() {
+      if (!emailComposeModal) return;
+      setEmailComposeFocusMode(false);
+      emailComposeModal.style.display = 'none';
+      state.emailComposeContext = null;
+      state.activeComposeTemplateId = null;
+    }
+
+    function setEmailComposeFocusMode(enabled) {
+      if (!emailComposeModal) return;
+      emailComposeModal.classList.toggle('focus-compose', !!enabled);
+      if (toggleEmailComposeFocusBtn) {
+        toggleEmailComposeFocusBtn.textContent = enabled ? 'Exit Focus' : 'Focus';
+      }
+    }
+
+    function toggleEmailComposeFocusMode() {
+      if (!emailComposeModal) return;
+      setEmailComposeFocusMode(!emailComposeModal.classList.contains('focus-compose'));
+    }
+
+    function sendComposedEmail() {
+      const to = emailComposeToInput.value.trim();
+      const cc = emailComposeCcInput.value.trim();
+      const subject = emailComposeSubjectInput.value.trim();
+      const body = emailComposeBodyInput.value.trim();
+      if (!to) {
+        alert('Recipient email is required.');
+        return;
+      }
+      if (!subject) {
+        alert('Subject is required.');
+        return;
+      }
+
+      const enc = (value) => encodeURIComponent(value || '');
+
+      if (state.emailConnected && state.emailProvider === 'outlook') {
+        let outlookUrl = `https://outlook.office.com/mail/deeplink/compose?to=${enc(to)}&subject=${enc(subject)}&body=${enc(body)}`;
+        if (cc) {
+          outlookUrl += `&cc=${enc(cc)}`;
+        }
+        window.open(outlookUrl, '_blank');
+      } else {
+        let mailtoUrl = `mailto:${enc(to)}?subject=${enc(subject)}&body=${enc(body)}`;
+        if (cc) {
+          mailtoUrl += `&cc=${enc(cc)}`;
+        }
+        window.location.href = mailtoUrl;
+      }
+
+      const context = state.emailComposeContext || {};
+      state.data.email.unshift({
+        id: id(),
+        subject,
+        contact: context.targetName || to,
+        status: 'Sent',
+        date: new Date().toISOString().slice(0, 10),
+        owner: context.senderName || getSenderName()
+      });
+      saveData();
+      closeEmailComposeModal();
+    }
+
+    function composeEmail() {
+      if (!state.selected) {
+        alert('Select a record to compose an email.');
+        return;
+      }
+      const context = resolveEmailContext(state.selected, state.entity);
+      if (!context || !context.toEmail) {
+        alert('No email address found on this record or linked contact.');
+        return;
+      }
+      openEmailComposeModal(context);
+    }
+
+    function applySearch() {
+      const query = searchInput.value.toLowerCase();
+      const entityKey = state.entity === 'dashboard' ? 'opportunities' : state.entity;
+      const rows = applyFilters(entityKey, state.data[entityKey] || []);
+      const entity = ENTITIES[entityKey];
+      const filtered = rows.filter((row) => {
+        const values = entity?.fields
+          ? entity.fields.map((field) => formatFieldValue(field, row))
+          : Object.values(row);
+        return values.some(val => String(val).toLowerCase().includes(query));
+      });
+      renderFiltered(entityKey, filtered);
+    }
+
+    function renderFiltered(entityKey, rows) {
+      const entity = ENTITIES[entityKey];
+      if (!entity || !entity.fields) return;
+
+      tableHead.innerHTML = `<tr>${entity.fields.map(f => `<th>${f.label}</th>`).join('')}</tr>`;
+      tableBody.innerHTML = rows.map((row) => {
+        const cells = entity.fields.map((f) => {
+          const value = formatFieldValue(f, row);
+          if (f.key === 'status' || f.key === 'stage' || f.key === 'phase') {
+            return `<td><span class="status"><span class="dot"></span>${value}</span></td>`;
+          }
+          if (f.key === 'value' || f.key === 'budget' || f.key === 'amount') {
+            return `<td>${formatCurrency(value)}</td>`;
+          }
+          return `<td>${value}</td>`;
+        }).join('');
+
+        const selectedClass = state.selected && state.selected.id === row.id ? 'row-selected' : '';
+        return `<tr data-id="${row.id}" class="${selectedClass}">${cells}</tr>`;
+      }).join('');
+
+      tableBody.querySelectorAll('tr').forEach((row) => {
+        row.addEventListener('click', () => {
+          const record = rows.find(r => r.id === row.dataset.id);
+          state.selected = record;
+          renderDetail(record);
+          renderFiltered(entityKey, rows);
+        });
+      });
+    }
+
+    newRecordBtn.addEventListener('click', () => openModal());
+    newLeadBtn.addEventListener('click', () => openModal('leads'));
+    newContactBtn.addEventListener('click', () => openModal('contacts'));
+    newOpportunityBtn.addEventListener('click', () => openModal('opportunities'));
+    quickAddBtn.addEventListener('click', () => openModal());
+    closeModal.addEventListener('click', closeModalView);
+    cancelModal.addEventListener('click', closeModalView);
+    saveModal.addEventListener('click', saveModalRecord);
+    addNoteBtn.addEventListener('click', addRecordNote);
+    emailSyncBtn.addEventListener('click', toggleEmailConnection);
+    if (topEmailSyncBtn) topEmailSyncBtn.addEventListener('click', toggleEmailConnection);
+    if (focusEmailSyncBtn) focusEmailSyncBtn.addEventListener('click', toggleEmailConnection);
+    if (settingsConnectEmailBtn) settingsConnectEmailBtn.addEventListener('click', toggleEmailConnection);
+    if (connectOutlookBtn) connectOutlookBtn.addEventListener('click', () => connectEmailProvider('outlook'));
+    if (connectMailBtn) connectMailBtn.addEventListener('click', () => connectEmailProvider('mail'));
+    if (closeEmailProviderModalBtn) closeEmailProviderModalBtn.addEventListener('click', closeEmailProviderModal);
+    if (cancelEmailProviderModalBtn) cancelEmailProviderModalBtn.addEventListener('click', closeEmailProviderModal);
+    if (emailProviderModal) {
+      emailProviderModal.addEventListener('click', (e) => {
+        if (e.target === emailProviderModal) closeEmailProviderModal();
+      });
+    }
+    if (emailComposeTemplateSelect) {
+      emailComposeTemplateSelect.addEventListener('change', () => applyComposeTemplate(emailComposeTemplateSelect.value));
+    }
+    if (toggleEmailComposeFocusBtn) toggleEmailComposeFocusBtn.addEventListener('click', toggleEmailComposeFocusMode);
+    if (closeEmailComposeModalBtn) closeEmailComposeModalBtn.addEventListener('click', closeEmailComposeModal);
+    if (cancelEmailComposeBtn) cancelEmailComposeBtn.addEventListener('click', closeEmailComposeModal);
+    if (sendEmailComposeBtn) sendEmailComposeBtn.addEventListener('click', sendComposedEmail);
+    if (emailComposeModal) {
+      emailComposeModal.addEventListener('click', (e) => {
+        if (e.target === emailComposeModal) closeEmailComposeModal();
+      });
+    }
+    composeBtn.addEventListener('click', composeEmail);
+    if (saveSettingsBtn) saveSettingsBtn.addEventListener('click', saveSettingsFromForm);
+    if (chooseBackupFolderBtn) chooseBackupFolderBtn.addEventListener('click', chooseBackupFolder);
+    if (openBackupFolderBtn) openBackupFolderBtn.addEventListener('click', openBackupFolder);
+    if (clearBackupFolderBtn) clearBackupFolderBtn.addEventListener('click', clearBackupFolder);
+    if (settingsTemplateSelect) {
+      settingsTemplateSelect.addEventListener('change', () => populateSettingsTemplateEditor(settingsTemplateSelect.value));
+    }
+    if (settingsDefaultTemplateSelect) {
+      settingsDefaultTemplateSelect.addEventListener('change', () => {
+        const settings = getSettings();
+        settings.defaultTemplateId = settingsDefaultTemplateSelect.value;
+        saveData();
+      });
+    }
+    if (newTemplateBtn) newTemplateBtn.addEventListener('click', createNewEmailTemplate);
+    if (deleteTemplateBtn) deleteTemplateBtn.addEventListener('click', deleteActiveEmailTemplate);
+    if (saveTemplateBtn) saveTemplateBtn.addEventListener('click', saveActiveEmailTemplate);
+    if (resetTemplateBtn) resetTemplateBtn.addEventListener('click', resetEmailTemplates);
+    searchInput.addEventListener('input', applySearch);
+    modalEntitySelect.addEventListener('change', (e) => {
+      state.modalEntity = e.target.value;
+      buildModalFields(state.modalEntity);
+      focusFirstModalInput();
+    });
+    addOppTodoBtn.addEventListener('click', addOpportunityTodo);
+    addOppFileBtn.addEventListener('click', addOpportunityFile);
+    saveOppDetailBtn.addEventListener('click', saveOpportunityDetails);
+    modeTabs.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        state.data.ui.mode = state.mode;
+        saveData();
+        render();
+      });
+    });
+    toggleTabsBtn.addEventListener('click', () => {
+      state.data.ui.showTabs = !state.data.ui.showTabs;
+      saveData();
+      renderMode();
+    });
+    focusModeBtn.addEventListener('click', toggleFocusMode);
+    exitFocusBtn.addEventListener('click', () => {
+      if (!state.data.ui.focusMode) return;
+      toggleFocusMode();
+    });
+    zenScaleRange.addEventListener('input', () => {
+      state.data.ui.focusZenScale = Number(zenScaleRange.value);
+      saveData();
+      updateZenFocusScale();
+    });
+    zenScaleDownBtn.addEventListener('click', () => adjustZenScale(-5));
+    zenScaleUpBtn.addEventListener('click', () => adjustZenScale(5));
+    if (zenDivider) {
+      zenDivider.addEventListener('mousedown', startZenResize);
+    }
+    openDataFolderBtn.addEventListener('click', openDataFolder);
+    exportBackupBtn.addEventListener('click', exportBackup);
+    importBackupBtn.addEventListener('click', importBackup);
+    addPriorityBtn.addEventListener('click', addZenPriority);
+    addZenTodoBtn.addEventListener('click', addZenTodo);
+    addZenSubtaskBtn.addEventListener('click', addZenSubtask);
+    hideDoneTodosToggle.addEventListener('change', () => {
+      state.data.zen.hideDoneTodos = hideDoneTodosToggle.checked;
+      saveData();
+      renderZenPlanner();
+    });
+    priorityInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addZenPriority();
+    });
+    zenTodoInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addZenTodo();
+    });
+    zenSubtaskInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addZenSubtask();
+    });
+    if (dayDateInput) {
+      dayDateInput.addEventListener('change', (e) => selectDay(e.target.value));
+    }
+    if (todayBtn) {
+      todayBtn.addEventListener('click', () => selectDay(new Date().toISOString().slice(0, 10)));
+    }
+    closeZenEventModalBtn.addEventListener('click', closeZenEventModal);
+    cancelZenEventBtn.addEventListener('click', closeZenEventModal);
+    saveZenEventBtn.addEventListener('click', saveZenEventFromModal);
+    deleteZenEventBtn.addEventListener('click', deleteZenEventFromModal);
+    zenEventModal.addEventListener('click', (e) => {
+      if (e.target === zenEventModal) closeZenEventModal();
+    });
+    closeZenTaskModalBtn.addEventListener('click', closeZenTaskModal);
+    cancelZenTaskModalBtn.addEventListener('click', closeZenTaskModal);
+    addZenTaskSubtaskBtn.addEventListener('click', addSubtaskInZenTaskModal);
+    saveZenTaskBtn.addEventListener('click', saveZenTaskFromModal);
+    deleteZenTaskBtn.addEventListener('click', deleteZenTaskFromModal);
+    zenTaskModal.addEventListener('click', (e) => {
+      if (e.target === zenTaskModal) closeZenTaskModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (emailComposeModal && emailComposeModal.style.display === 'flex') {
+        closeEmailComposeModal();
+        return;
+      }
+      if (emailProviderModal && emailProviderModal.style.display === 'flex') {
+        closeEmailProviderModal();
+        return;
+      }
+      if (recordModal && recordModal.style.display === 'flex') {
+        closeModalView();
+        return;
+      }
+      if (zenEventModal && zenEventModal.style.display === 'flex') {
+        closeZenEventModal();
+        return;
+      }
+      if (zenTaskModal && zenTaskModal.style.display === 'flex') {
+        closeZenTaskModal();
+        return;
+      }
+      if (state.data.ui.focusMode) {
+        toggleFocusMode();
+      }
+    });
+    addProductionBtn.addEventListener('click', addProductionMilestone);
+    saveProductionNotesBtn.addEventListener('click', saveProductionNotes);
+
+    buildNav();
+    render();
+    syncEmailUi();
+    initializeStorageIndicator();
+    initializeDataFromDisk();
+  </script>
+</body>
+</html>

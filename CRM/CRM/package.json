@@ -1,0 +1,16 @@
+{
+  "name": "fls-quote-studio",
+  "version": "1.0.0",
+  "description": "Quotation generator available as desktop and web app.",
+  "main": "main.js",
+  "author": "",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "start:desktop": "electron .",
+    "start:web": "python3 ../quote-generator/backend/app.py"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0"
+  }
+}

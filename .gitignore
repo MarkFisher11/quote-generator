@@ -1,0 +1,10 @@
+.DS_Store
+**/.DS_Store
+**/node_modules/
+**/__pycache__/
+*.pyc
+.env
+*.log
+
+
+**/quote-generator/data/state.json
